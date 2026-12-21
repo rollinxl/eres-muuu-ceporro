@@ -169,7 +169,13 @@ const alive = id => H.players[id] && H.players[id].connected;
    primero salen las nunca vistas; agotadas, las que hace más tiempo que salieron. */
 function pickQuestion(cats) {
   const hist = store.get('hist', []);                // textos, de la más antigua a la más reciente
-  const pool = QUESTIONS.filter(q => cats.includes(q.c));
+  // Primero la categoría (todas con la misma probabilidad, aunque unos mazos sean más gordos)
+  // y luego la pregunta dentro de ella. Si hay varias, se evita repetir categoría seguida.
+  const last = H && H.lastCat;
+  const choices = cats.length > 1 ? cats.filter(c => c !== last) : cats;
+  const cat = choices[Math.floor(Math.random() * choices.length)];
+  if (H) H.lastCat = cat;
+  const pool = QUESTIONS.filter(q => q.c === cat);
   const pos = new Map(hist.map((t, i) => [t, i]));
   const fresh = pool.filter(q => !pos.has(q.q));
   let q;
