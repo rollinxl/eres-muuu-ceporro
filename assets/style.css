@@ -433,3 +433,12 @@ body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-b
 /* Safari: sin rebote ni zoom al tocar */
 body.web{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body.web *{-webkit-tap-highlight-color:transparent}
+
+/* v1.13: categorías con check, mezcla exclusiva, bota */
+.cats button{display:flex;align-items:center;gap:8px}
+.cats .ck{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.18);display:grid;place-items:center;font-size:15px;line-height:1;font-weight:900}
+.cats button.sel .ck{background:#fff;color:var(--ink);border-color:var(--ink)}
+.cats.off button{opacity:.22;filter:grayscale(.7);cursor:not-allowed}
+.mix.sel::after{content:'✓';margin-left:auto;font-weight:900;font-size:20px;background:var(--ink);color:var(--yellow);border-radius:6px;width:26px;height:26px;display:grid;place-items:center;flex:0 0 26px}
+img.bota{height:1.9em;vertical-align:middle;margin-left:4px}
+.ans .stamp{top:14px;right:-40px;padding:3px 44px;font-size:12px;letter-spacing:.3px}

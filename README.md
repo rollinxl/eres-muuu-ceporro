@@ -8,7 +8,7 @@ Ideado, producido y mezclado por **Mochilo**.
 ## Cómo se juega
 1. Un móvil crea la sala (hace de servidor en la wifi) y los demás se unen.
 2. Sale una pregunta: todos escriben o dibujan su respuesta con el dedo.
-3. Se votan las respuestas que no coinciden con la mayoría: más de la mitad de votos, o dejarla en blanco, es un **punto de cepo**.
+3. Se votan las respuestas que no coinciden con la mayoría: más de la mitad de votos, o dejarla en blanco, es un **punto de ceporro**.
 4. Quien llega al límite de puntos es el Ceporro, y los demás tienen 60 segundos para reírse.
 
 ## Descarga

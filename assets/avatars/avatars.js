@@ -17,4 +17,6 @@ const AVATARS = [
   { id: 'vizca',        n: 'La Vizca el Barça',  img: 'avatars/la-vizca-el-barca.webp' },
   { id: 'pita-santa',   n: 'Pita Santa',         img: 'avatars/pita-santa.webp' },
   { id: 'retestines',   n: 'Retestines',         img: 'avatars/retestines.webp' },
+  { id: 'ganan',        n: 'El Gañán',           img: 'avatars/el-ganan.webp' },
+  { id: 'manta',        n: 'El Manta',           img: 'avatars/el-manta.webp' },
 ];

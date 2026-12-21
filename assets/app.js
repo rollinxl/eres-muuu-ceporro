@@ -23,6 +23,9 @@ const me = { name: store.get('name', ''), avatar: store.get('avatar', null), key
 if (!avatarById(me.avatar)) me.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
 if (!me.key) { me.key = rnd() + rnd(); store.set('key', me.key); }
 const settings = Object.assign({ target: 10, time: 30, cats: Object.keys(CATS) }, store.get('settings', {}));
+// «Mezcla de todo» es un modo aparte: si está puesto se juega con todas y se desactivan las demás
+if (settings.mix === undefined) settings.mix = settings.cats.length === Object.keys(CATS).length;
+const playCats = () => settings.mix ? Object.keys(CATS) : settings.cats.slice();
 
 /* ===================== RED ===================== */
 const Net = (function () {
@@ -108,7 +111,7 @@ let localDeadline = 0, lastPhaseKey = '';
 /* ===================== ÁRBITRO ===================== */
 let pidSeq = 0;
 function hostCreate(room) {
-  H = { room, settings: JSON.parse(JSON.stringify(settings)), phase: 'lobby', players: {}, order: [], round: 0, question: null,
+  H = { room, settings: { target: settings.target, time: settings.time, cats: playCats() }, phase: 'lobby', players: {}, order: [], round: 0, question: null,
         deadline: 0, answers: {}, votes: {}, result: null, loser: null, deck: [], timer: null, roundPlayers: [], ips: '' };
   document.body.classList.add('is-host');
   const p = hostAddPlayer(me.key, me.name, me.avatar, 'local');
@@ -345,7 +348,7 @@ function render(changed) {
         return `<div class="ans ${mine ? 'mine' : ''} ${picks.has(a.id) ? 'picked' : ''}" data-id="${esc(a.id)}">
           ${a.img ? `<img src="${a.img}" alt="">` : `<div class="blank">🤐<br>No ha contestao</div>`}
           <div class="who">${avHtml(p.avatar, 'avs')}<span>${mine ? 'Tu respuesta' : esc(p.name)}</span></div>
-          <div class="stamp">¡CEPO!</div></div>`;
+          <div class="stamp">¡CEPORRO!</div></div>`;
       }).join('');
       break;
     }
@@ -356,7 +359,7 @@ function render(changed) {
           ${a.img ? `<img src="${a.img}" alt="">` : `<div class="blank">🤐<br>No ha contestao</div>`}
           <span class="votes">${r.blank ? 'en blanco' : r.n + '/' + r.voters}</span>
           <div class="who">${avHtml(p.avatar, 'avs')}<span>${esc(p.name)}</span></div>
-          <div class="stamp">+1 CEPO</div></div>`;
+          <div class="stamp">+1 CEPORRO</div></div>`;
       }).join('') : '';
       const sorted = [...S.players].sort((a, b) => b.score - a.score);
       const score = sorted.map(p => pRow(p, `<span class="bar"><i style="width:${Math.min(100, p.score / S.settings.target * 100)}%"></i></span><span class="pts">${p.score}</span>`)).join('');
@@ -489,15 +492,21 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeMen
 function renderSettings() {
   for (const [id, k] of [['#seg-target', 'target'], ['#seg-time', 'time']])
     document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('sel', +b.dataset.v === settings[k]));
-  $('#b-mix').classList.toggle('sel', settings.cats.length === Object.keys(CATS).length);
-  $('#cats').innerHTML = Object.entries(CATS).map(([k, c]) =>
-    `<button data-c="${k}" class="${settings.cats.includes(k) ? 'sel' : ''}" style="background:${c.col}">${c.ico} ${esc(c.n)} <small>(${Q[k].length})</small></button>`).join('');
+  $('#b-mix').classList.toggle('sel', settings.mix);
+  $('#cats').classList.toggle('off', settings.mix);
+  $('#cats').innerHTML = Object.entries(CATS).map(([k, c]) => {
+    const on = !settings.mix && settings.cats.includes(k);
+    return `<button data-c="${k}" class="${on ? 'sel' : ''}" style="background:${c.col}" ${settings.mix ? 'disabled' : ''}><span class="ck">${on ? '✓' : ''}</span>${c.ico} ${esc(c.n)} <small>(${Q[k].length})</small></button>`;
+  }).join('');
 }
-$('#b-mix').onclick = () => { settings.cats = Object.keys(CATS); renderSettings(); toast('Mezcla de todo: preguntas de todas las categorías al azar'); };
+$('#b-mix').onclick = () => {
+  settings.mix = !settings.mix; renderSettings();
+  toast(settings.mix ? 'Mezcla de todo: preguntas de todas las categorías al azar' : 'Elige tú las categorías');
+};
 $('#seg-target').onclick = e => { const b = e.target.closest('button'); if (b) { settings.target = +b.dataset.v; renderSettings(); } };
 $('#seg-time').onclick = e => { const b = e.target.closest('button'); if (b) { settings.time = +b.dataset.v; renderSettings(); } };
 $('#cats').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || settings.mix) return;
   const c = b.dataset.c, i = settings.cats.indexOf(c);
   if (i >= 0) { if (settings.cats.length > 1) settings.cats.splice(i, 1); else toast('Deja al menos una categoría'); } else settings.cats.push(c);
   renderSettings();
@@ -686,7 +695,7 @@ if (Net.web) {
   // sin crear alboroques ni buscar: se entra directo al convite del móvil que sirve la página
   $('#b-confirm').onclick = () => {
     if (needName()) return;
-    overlay('Uniéndote al convite… 🍷', []);
+    overlay('Uniéndote al convite…', []);
     Net.connect();
   };
   // el iPhone no tiene botón de atrás del sistema: uno propio en las pantallas sueltas
