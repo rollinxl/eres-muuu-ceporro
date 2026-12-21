@@ -210,7 +210,7 @@ window.onNative = function (s) {
   const ev = JSON.parse(s);
   switch (ev.type) {
     case 'hosting': if (H) { H.ips = ev.ips; hostPush(); } break;
-    case 'hostError': overlay('No se ha podido abrir la sala: ' + ev.error, [['Vale', goHome]]); break;
+    case 'hostError': overlay('No se ha podido montar el alboroque: ' + ev.error, [['Vale', goHome]]); break;
     case 'clientJoin': break;
     case 'clientMsg': if (H) { try { hostOnClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
     case 'clientLeave': if (H) hostLeave(ev.cid); break;
@@ -219,7 +219,7 @@ window.onNative = function (s) {
       lastConn = { ip: ev.ip, port: ev.port }; hideOverlay(); Net.stopDiscover();
       Net.send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
       break;
-    case 'connectError': overlay('No hay manera de conectar con esa sala 😕 (' + ev.error + ')', [['Vale', hideOverlay]]); break;
+    case 'connectError': overlay('No hay manera de unirse a ese convite 😕 (' + ev.error + ')', [['Vale', hideOverlay]]); break;
     case 'msg': {
       const m = JSON.parse(ev.data);
       if (m.t === 'welcome') myPid = m.pid;
@@ -291,7 +291,7 @@ function render(changed) {
     case 'lobby': {
       show('lobby');
       $('#lobby-room').textContent = S.room;
-      $('#lobby-ip').textContent = H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Conectao a la sala';
+      $('#lobby-ip').textContent = H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Dentro del convite';
       $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('');
       const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => CATS[c].ico + ' ' + CATS[c].n).join(', ');
       $('#lobby-cfg').textContent = `Pierde quien llegue a ${S.settings.target} puntos · ${S.settings.time} s por pregunta · ${catTxt}`;
@@ -387,7 +387,7 @@ function goHome() {
   show('home');
 }
 function askLeave() {
-  overlay(H ? '¿Cerrar la sala? Se acaba la partida pa\' todos.' : '¿Seguro que te quieres ir de la sala?', [['Sí, salir', goHome], ['No, que me quedo', hideOverlay]]);
+  overlay(H ? '¿Acabar el alboroque? Se acaba la partida pa\' todos.' : '¿Seguro que te quieres ir del convite?', [['Sí, salir', goHome], ['No, que me quedo', hideOverlay]]);
 }
 window.onBack = function () {
   if (!$('#overlay').classList.contains('hidden')) { hideOverlay(); return 'ok'; }
