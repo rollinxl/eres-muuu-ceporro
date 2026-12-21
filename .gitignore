@@ -1,0 +1,7 @@
+# Firma de la app: NUNCA al repositorio
+*.keystore
+*.jks
+# Compilados (las APK van en Releases)
+build/
+*.apk
+*.idsig

@@ -1,0 +1,20 @@
+// PACK DE AVATARES
+// Para cambiar o añadir avatares: deja la imagen en esta carpeta (assets/avatars/)
+// y añade una línea a la lista. Mejor imágenes cuadradas con fondo transparente (~480 px).
+// - id:  identificador corto y único (no lo cambies una vez publicado)
+// - n:   nombre que sale debajo del dibujo
+// - img: archivo de imagen
+const AVATARS = [
+  { id: 'enmascarao',   n: 'El Enmascarao',      img: 'avatars/el-enmascarao.webp' },
+  { id: 'boina-azul',   n: 'El Boina Azul',      img: 'avatars/el-boina-azul.webp' },
+  { id: 'boina-roja',   n: 'El Boina Roja',      img: 'avatars/el-boina-roja.webp' },
+  { id: 'abuela',       n: 'La Abuela',          img: 'avatars/la-abuela.webp' },
+  { id: 'monuda',       n: 'La Moñuda',          img: 'avatars/la-monuda.webp' },
+  { id: 'gorrino',      n: 'El Gorrino',         img: 'avatars/el-gorrino.webp' },
+  { id: 'fufi',         n: 'El Fufi',            img: 'avatars/el-fufi.webp' },
+  { id: 'frias',        n: 'Frías el Arreglaor', img: 'avatars/frias-el-arreglaor.webp' },
+  { id: 'virgen-tonta', n: 'La Virgen Tonta',    img: 'avatars/la-virgen-tonta.webp' },
+  { id: 'vizca',        n: 'La Vizca el Barça',  img: 'avatars/la-vizca-el-barca.webp' },
+  { id: 'pita-santa',   n: 'Pita Santa',         img: 'avatars/pita-santa.webp' },
+  { id: 'retestines',   n: 'Retestines',         img: 'avatars/retestines.webp' },
+];

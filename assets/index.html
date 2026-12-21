@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>¡Eres muuu Ceporro!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- PORTADA -->
+<section id="s-home" class="screen on home">
+  <div class="home-art h"><img class="home-bg" src="img/home-h.webp" alt="">
+    <div class="home-frame"><img src="img/home-h.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play" aria-label="¡A JUGAR!"></button></div></div>
+  <div class="home-art v"><img class="home-bg" src="img/home-v.webp" alt="">
+    <div class="home-frame"><img src="img/home-v.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play-v" aria-label="¡A JUGAR!"></button></div></div>
+  <div class="home-menu" id="home-menu">
+    <div class="hm-shade" id="hm-shade"></div>
+    <div class="hm-items">
+      <button class="hm-item" id="b-howto"><span>INSTRUCCIONES</span><img class="ico" src="icons/garrota.webp" alt=""></button>
+      <button class="hm-item" data-go="settings"><span>AJUSTES</span><img class="ico" src="icons/navaja.webp" alt=""></button>
+      <button class="hm-item" data-go="ranking"><span>RANKING</span><img class="ico" src="icons/queso.webp" alt=""></button>
+      <button class="hm-item" data-go="credits"><span>CRÉDITOS</span><img class="ico" src="icons/oveja.webp" alt=""></button>
+    </div>
+    <button class="hm-toggle" id="b-menu" aria-label="Menú"><i></i><i></i><i></i></button>
+  </div>
+</section>
+
+<!-- ELIGE TU AVATAR -->
+<section id="s-avatar" class="screen paper">
+  <div class="topbar"><button class="back" data-go="home">⬅</button><img class="title-sm" src="img/logo.webp" alt=""></div>
+  <div class="ribbon green">ELIGE TU AVATAR</div>
+  <div id="avatars" class="avgrid"></div>
+  <input id="in-name" class="name-in" maxlength="14" placeholder="¿Cómo te llaman en el pueblo?" autocomplete="off">
+  <div class="burst-wrap"><button class="cta" id="b-confirm">CONFIRMAR</button></div>
+</section>
+
+<!-- CREAR O UNIRSE -->
+<section id="s-mode" class="screen paper">
+  <div class="topbar"><button class="back" data-go="avatar">⬅</button><img class="title-sm" src="img/logo.webp" alt=""></div>
+  <div class="me-card" id="me-card"></div>
+  <div class="btns">
+    <button class="big" id="b-create">🏠 Crear sala</button>
+    <button class="big alt" id="b-join">🚪 Unirse a una sala</button>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section id="s-settings" class="screen paper">
+  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/navaja.webp" alt="">Ajustes</h2></div>
+  <div class="card">
+    <label class="toggle"><span>🔊 Sonido</span><input type="checkbox" id="pref-sound"></label>
+    <label class="toggle"><span>📳 Vibración</span><input type="checkbox" id="pref-vib"></label>
+  </div>
+  <div class="card">
+    <label>Borrar el ranking de este móvil</label>
+    <button id="b-reset-rank">🗑 Borrar ranking</button>
+  </div>
+  <p class="muted center">Los puntos y el tiempo de cada partida se eligen al crear la sala.</p>
+</section>
+
+<!-- RANKING -->
+<section id="s-ranking" class="screen paper">
+  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/queso.webp" alt="">Ranking</h2></div>
+  <p class="muted center">Los más ceporros de las partidas jugadas en este móvil</p>
+  <div class="card"><div id="rank-list" class="rank"></div></div>
+</section>
+
+<!-- CRÉDITOS -->
+<section id="s-credits" class="screen paper">
+  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/oveja.webp" alt="">Créditos</h2></div>
+  <div class="card rules">
+    <p><b>¡Eres muuu Ceporro!</b> · Versión manchega</p>
+    <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
+    <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
+    <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
+    <p class="muted">Versión 1.6</p>
+  </div>
+</section>
+
+<!-- CREAR -->
+<section id="s-create" class="screen">
+  <h2>Crear sala</h2>
+  <div class="card">
+    <label>Nombre de la sala</label>
+    <input id="in-room" maxlength="22">
+    <label>Puntos de cepo pa' perder</label>
+    <div class="seg" id="seg-target"><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button><button data-v="15">15</button></div>
+    <label>Segundos pa' contestar</label>
+    <div class="seg" id="seg-time"><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div>
+    <label>Preguntas</label>
+    <button id="b-mix" class="mix"><img class="ico" src="icons/salchicha.webp" alt=""><span>Mezcla de todo <small>(todas las categorías al azar)</small></span></button>
+    <div id="cats" class="cats"></div>
+  </div>
+  <div class="btns">
+    <button class="big" id="b-open">Abrir la sala</button>
+    <button class="link" data-go="mode">Volver</button>
+  </div>
+</section>
+
+<!-- UNIRSE -->
+<section id="s-join" class="screen">
+  <h2>Salas cerca</h2>
+  <div class="card">
+    <div id="rooms" class="rooms"><p class="muted">Buscando salas en la wifi… 📡</p></div>
+  </div>
+  <div class="card">
+    <label>¿No sale? Escribe la IP del anfitrión</label>
+    <div class="row"><input id="in-ip" placeholder="192.168.1.23" inputmode="decimal"><button id="b-ip">Entrar</button></div>
+  </div>
+  <div class="btns"><button class="link" data-go="mode">Volver</button></div>
+</section>
+
+<!-- SALA DE ESPERA -->
+<section id="s-lobby" class="screen">
+  <h2 id="lobby-room">Sala</h2>
+  <p class="muted center" id="lobby-ip"></p>
+  <div class="card"><div id="lobby-players" class="plist"></div></div>
+  <p class="muted center" id="lobby-cfg"></p>
+  <div class="btns">
+    <button class="big host-only" id="b-start">¡Empezar!</button>
+    <p class="guest-only center wait">Esperando a que el anfitrión empiece… 🍷</p>
+    <button class="link" id="b-leave">Salir</button>
+  </div>
+</section>
+
+<!-- RESPONDER -->
+<section id="s-answer" class="screen nopad">
+  <div class="qbar" id="qbar">
+    <div class="qtop"><span class="chip" id="q-cat"></span><span class="timer" id="t-answer">30</span></div>
+    <div class="qtext" id="q-text"></div>
+  </div>
+  <div class="padwrap"><canvas id="pad"></canvas><div class="padhint" id="padhint">Escribe aquí con el dedo ✍️</div></div>
+  <div class="tools">
+    <div class="colors" id="colors"></div>
+    <button id="b-undo">↶</button>
+    <button id="b-clear">🗑</button>
+    <button class="go" id="b-send">¡Listo!</button>
+  </div>
+</section>
+
+<!-- ESPERANDO -->
+<section id="s-wait" class="screen">
+  <h2 id="wait-title">¡Enviao!</h2>
+  <div class="card qmini" id="wait-q"></div>
+  <p class="muted center">Esperando a la cuadrilla… <span id="t-wait"></span></p>
+  <div class="card"><div id="wait-players" class="plist small"></div></div>
+  <div class="btns host-only"><button class="link" id="b-force">Dejar de esperar ⏩</button></div>
+</section>
+
+<!-- VOTAR -->
+<section id="s-vote" class="screen">
+  <div class="card qmini" id="vote-q"></div>
+  <p class="center hint">Toca las respuestas que <b>NO</b> coinciden con la mayoría <span class="timer sm" id="t-vote"></span></p>
+  <div id="vote-grid" class="grid"></div>
+  <div class="btns sticky"><button class="big" id="b-vote">Votar</button></div>
+</section>
+
+<!-- RESULTADOS -->
+<section id="s-results" class="screen">
+  <h2>Así ha quedao</h2>
+  <div class="card qmini" id="res-q"></div>
+  <div id="res-grid" class="grid"></div>
+  <h3>Puntos de cepo 🐴</h3>
+  <div class="card"><div id="res-score" class="plist score"></div></div>
+  <div class="btns sticky">
+    <button class="big host-only" id="b-next">Siguiente pregunta</button>
+    <p class="guest-only center wait">El anfitrión pasa a la siguiente…</p>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section id="s-end" class="screen end">
+  <p class="drum">Y el Ceporro del Pueblo es…</p>
+  <div id="end-loser" class="loser"></div>
+  <h1 class="endtitle">¡ERES MUUU<br>CEPORRO!</h1>
+  <p class="laugh">Tenéis <b id="t-laugh">60</b> segundos pa' reíros 🤣</p>
+  <div class="card"><div id="end-score" class="plist score"></div></div>
+  <div class="btns">
+    <button class="big host-only" id="b-again">Otra partida</button>
+    <button class="link" id="b-leave2">Salir</button>
+  </div>
+</section>
+
+<!-- INSTRUCCIONES (panel a pantalla completa) -->
+<div id="howto" class="offcanvas" aria-hidden="true">
+  <button class="oc-close" id="b-howto-close" aria-label="Cerrar">✕</button>
+  <div class="oc-body">
+    <img class="ico-big" src="icons/garrota.webp" alt=""><div class="ribbon green">¿CÓMO SE JUEGA?</div>
+    <div class="card rules">
+      <p class="golden">🎯 Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
+      <ol>
+        <li><b>Monta la sala.</b> Un móvil crea la sala y los demás se unen. Todos en la misma wifi, o en el punto de acceso del móvil que crea la sala.</li>
+        <li><b>Sale una pregunta</b> en todos los móviles a la vez.</li>
+        <li><b>Escribe con el dedo</b> lo que crees que va a contestar la mayoría. Tienes 30 segundos (se puede cambiar).</li>
+        <li><b>Se enseñan todas las respuestas</b> y cada uno marca las que <b>no coinciden con la mayoría</b>.</li>
+        <li><b>Si más de la mitad te marca</b>, te comes un <b>punto de cepo</b>. Si la dejas en blanco, también.</li>
+        <li><b>El primero que llegue al límite</b> de puntos es proclamado <b>EL CEPORRO DEL PUEBLO</b>, y los demás tienen un minuto pa' reírse de él.</li>
+      </ol>
+      <p class="cats-legend">
+        <span style="background:#C8860D">🌾 Sabiduría manchega</span>
+        <span style="background:#5E7F1E">🍺 Cultura de barra</span>
+        <span style="background:#A3213A">🌶️ Preguntas calientes</span>
+        <span style="background:#6B3FA0">👯 La cuadrilla</span>
+      </p>
+    </div>
+    <button class="cta small" id="b-play2">¡A JUGAR!</button>
+  
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="card"><p id="ov-text"></p><div class="btns" id="ov-btns"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="avatars/avatars.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
