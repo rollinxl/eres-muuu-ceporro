@@ -40,6 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 class Net {
     static final int TCP_PORT = 47800;
     static final int UDP_PORT = 47802;
+    static final int WEB_PORT = 47801;   // juego por la wifi para iPhone (Safari)
     static final String MAGIC = "CEPORRO1";
 
     private final MainActivity act;
@@ -48,7 +49,8 @@ class Net {
     // --- anfitrión ---
     private volatile ServerSocket server;
     private volatile String roomName;
-    private final Map<Integer, Conn> clients = new ConcurrentHashMap<>();
+    private final Map<Integer, WebServer.Peer> clients = new ConcurrentHashMap<>();
+    private volatile WebServer web;
     private final AtomicInteger nextId = new AtomicInteger(1);
 
     // --- invitado ---
@@ -76,7 +78,7 @@ class Net {
     }
 
     /** Una conexión TCP con hilo lector y cola de escritura propia. */
-    private class Conn {
+    private class Conn implements WebServer.Peer {
         final Socket s;
         final int id;
         final LinkedBlockingQueue<String> q = new LinkedBlockingQueue<>();
@@ -120,9 +122,9 @@ class Net {
             reader.start();
         }
 
-        void send(String line) { if (open) q.offer(line); }
+        @Override public void send(String line) { if (open) q.offer(line); }
 
-        void close() {
+        @Override public void close() {
             boolean was;
             synchronized (this) { was = open; open = false; }
             q.offer("");
@@ -163,6 +165,19 @@ class Net {
         acc.setDaemon(true);
         acc.start();
 
+        // servidor web para los iPhone: sirve el juego y habla por WebSocket
+        WebServer ws = new WebServer(WEB_PORT, path -> act.getAssets().open(path), new WebServer.Listener() {
+            @Override public int join(WebServer.Peer p) {
+                int id = nextId.getAndIncrement();
+                clients.put(id, p);
+                ev("clientJoin", "cid", id);
+                return id;
+            }
+            @Override public void message(int id, String text) { ev("clientMsg", "cid", id, "data", text); }
+            @Override public void leave(int id) { if (clients.remove(id) != null) ev("clientLeave", "cid", id); }
+        });
+        try { ws.start(); web = ws; } catch (Exception e) { web = null; } // sin web, los Android siguen pudiendo jugar
+
         if (mlock != null) try { mlock.acquire(); } catch (Exception ignored) { }
         Thread beacon = new Thread(() -> {
             DatagramSocket ds = null;
@@ -182,24 +197,27 @@ class Net {
         beacon.setDaemon(true);
         beacon.start();
 
-        ev("hosting", "ips", localIps(), "port", TCP_PORT);
+        ev("hosting", "ips", localIps(), "port", TCP_PORT, "webPort", web != null ? WEB_PORT : 0);
     }
 
     synchronized void stopHost() {
         ServerSocket ss = server;
         server = null;
         if (ss != null) try { ss.close(); } catch (Exception ignored) { }
-        for (Conn c : new ArrayList<>(clients.values())) c.close();
+        WebServer ws = web;
+        web = null;
+        if (ws != null) ws.stop();
+        for (WebServer.Peer c : new ArrayList<>(clients.values())) c.close();
         clients.clear();
     }
 
     void sendTo(int cid, String data) {
-        Conn c = clients.get(cid);
+        WebServer.Peer c = clients.get(cid);
         if (c != null) c.send(data);
     }
 
     void broadcast(String data) {
-        for (Conn c : clients.values()) c.send(data);
+        for (WebServer.Peer c : clients.values()) c.send(data);
     }
 
     // ================= INVITADO =================

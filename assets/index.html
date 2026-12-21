@@ -78,7 +78,7 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.11</p>
+    <p class="muted">Versión 1.12</p>
   </div>
 </section>
 
@@ -118,6 +118,10 @@
 <section id="s-lobby" class="screen">
   <h2 id="lobby-room">Alboroque</h2>
   <p class="muted center" id="lobby-ip"></p>
+  <div class="card qr-card hidden" id="lobby-qr">
+    <div id="qr-img" class="qr-img"></div>
+    <div class="qr-txt"><b>¿Hay iPhones en el convite?</b><span>Que apunten la cámara a este código (misma wifi) y se abre el juego en Safari.</span><small id="qr-url"></small></div>
+  </div>
   <div class="card"><div id="lobby-players" class="plist"></div></div>
   <p class="muted center" id="lobby-cfg"></p>
   <div class="btns">
@@ -193,7 +197,7 @@
     <div class="card rules">
       <p class="golden">🎯 Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
       <ol>
-        <li><b>Monta el alboroque.</b> Un móvil crea el alboroque y los demás se unen al convite. Todos en la misma wifi, o en el punto de acceso del móvil que monta el alboroque.</li>
+        <li><b>Monta el alboroque.</b> Un móvil crea el alboroque y los demás se unen al convite. Todos en la misma wifi, o en el punto de acceso del móvil que monta el alboroque. <b>Los iPhone</b> no necesitan instalar nada: escanean con la cámara el código QR que sale en la espera y juegan desde Safari.</li>
         <li><b>Sale una pregunta</b> en todos los móviles a la vez.</li>
         <li><b>Escribe con el dedo</b> lo que crees que va a contestar la mayoría. Tienes 30 segundos (se puede cambiar).</li>
         <li><b>Se enseñan todas las respuestas</b> y cada uno marca las que <b>no coinciden con la mayoría</b>.</li>
@@ -212,11 +216,13 @@
   </div>
 </div>
 
+<button id="web-back" class="web-back" aria-label="Atrás">⬅</button>
 <div id="overlay" class="overlay hidden"><div class="card"><p id="ov-text"></p><div class="btns" id="ov-btns"></div></div></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="avatars/avatars.js"></script>
 <script src="questions.js"></script>
+<script src="qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

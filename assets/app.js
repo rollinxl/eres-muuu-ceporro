@@ -35,6 +35,28 @@ const Net = (function () {
     connect: (ip, port) => A.connect(ip, port || 47800), send: o => A.sendToHost(JSON.stringify(o)),
     disconnect: () => A.disconnect(), exit: () => A.exitApp(),
   };
+  // --- iPhone / navegador servido por el Android anfitrión: WebSocket a ese mismo móvil ---
+  if (/^https?:$/.test(location.protocol) && location.port === '47801') {
+    let ws = null;
+    const fire = ev => setTimeout(() => window.onNative(JSON.stringify(ev)), 0);
+    return {
+      native: false, web: true,
+      host() {}, stopHost() {}, sendTo() {}, broadcast() {}, discover() {}, stopDiscover() {},
+      connect() {
+        this.disconnect();
+        const w = new WebSocket('ws://' + location.host + '/ws');
+        let opened = false;
+        ws = w;
+        const t = setTimeout(() => { if (ws === w && !opened) { ws = null; w.close(); fire({ type: 'connectError', error: 'no responde' }); } }, 7000);
+        w.onopen = () => { clearTimeout(t); if (ws !== w) return; opened = true; fire({ type: 'connected', ip: location.hostname, port: 47801 }); };
+        w.onmessage = e => { if (ws === w) fire({ type: 'msg', data: e.data }); };
+        w.onclose = () => { clearTimeout(t); if (ws !== w) return; ws = null; fire(opened ? { type: 'disconnected' } : { type: 'connectError', error: 'no responde' }); };
+      },
+      send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); },
+      disconnect() { const w = ws; ws = null; if (w) try { w.close(); } catch (e) {} },
+      exit() {},
+    };
+  }
   // --- Simulación en navegador: cada pestaña es un "móvil" (BroadcastChannel) ---
   const bc = new BroadcastChannel('cepo-net'), tab = rnd();
   let hostRoom = null, beacon = null, clients = new Set(), myHost = null, discovering = null, rooms = {}, pend = null;
@@ -70,7 +92,8 @@ const Net = (function () {
 })();
 
 // En el navegador varias pestañas comparten localStorage: cada pestaña es un jugador distinto.
-if (!Net.native) me.key += '-' + rnd();
+if (!Net.native && !Net.web) me.key += '-' + rnd();
+if (Net.web) document.body.classList.add('web');
 
 /* ===================== ESTADO ===================== */
 let H = null;            // estado del árbitro (solo si soy anfitrión)
@@ -209,7 +232,7 @@ function hostNewGame() {
 window.onNative = function (s) {
   const ev = JSON.parse(s);
   switch (ev.type) {
-    case 'hosting': if (H) { H.ips = ev.ips; hostPush(); } break;
+    case 'hosting': if (H) { H.ips = ev.ips; H.webPort = ev.webPort || 0; hostPush(); } break;
     case 'hostError': overlay('No se ha podido montar el alboroque: ' + ev.error, [['Vale', goHome]]); break;
     case 'clientJoin': break;
     case 'clientMsg': if (H) { try { hostOnClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
@@ -292,6 +315,7 @@ function render(changed) {
       show('lobby');
       $('#lobby-room').textContent = S.room;
       $('#lobby-ip').textContent = H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Dentro del convite';
+      renderInvite();
       $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('');
       const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => CATS[c].ico + ' ' + CATS[c].n).join(', ');
       $('#lobby-cfg').textContent = `Pierde quien llegue a ${S.settings.target} puntos · ${S.settings.time} s por pregunta · ${catTxt}`;
@@ -364,6 +388,7 @@ function show(id) {
   if (current === id) return;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   current = id;
+  document.body.dataset.screen = id;
   if (id === 'join') { Net.discover(); renderRooms([]); } else Net.stopDiscover();
 }
 function overlay(text, buttons) {
@@ -563,8 +588,9 @@ function exportPad() {
 function submitAnswer() {
   if (!S || S.phase !== 'answer' || submittedRound === S.round) return;
   submittedRound = S.round;
-  sendGame({ t: 'answer', round: S.round, img: exportPad() });
-  showWait('¡Enviao!');
+  const img = exportPad();
+  showWait('¡Enviao!');   // antes de enviar: si el anfitrión es el último, su envío ya abre la votación
+  sendGame({ t: 'answer', round: S.round, img });
 }
 
 /* ===================== VOTACIÓN ===================== */
@@ -579,8 +605,9 @@ $('#b-vote').onclick = () => submitVote();
 function submitVote() {
   if (!S || S.phase !== 'vote' || votedRound === S.round) return;
   votedRound = S.round;
-  sendGame({ t: 'vote', round: S.round, picks: [...picks] });
-  showWait('¡Votao!');
+  const sel = [...picks];
+  showWait('¡Votao!');    // igual: el voto del anfitrión puede cerrar la ronda al instante
+  sendGame({ t: 'vote', round: S.round, picks: sel });
 }
 
 /* ===================== RELOJ ===================== */
@@ -634,3 +661,40 @@ if (hasUpd()) {
 } else {
   $('#upd-card').classList.add('hidden');
 }
+
+/* ===================== IPHONE: invitación con QR ===================== */
+// Las IP privadas de wifi primero (192.168.x, 10.x, 172.16-31.x).
+function inviteUrls() {
+  if (!H || !H.webPort || !H.ips) return [];
+  const ips = String(H.ips).split(',').map(x => x.trim()).filter(Boolean);
+  const score = ip => /^192\.168\./.test(ip) ? 0 : /^10\./.test(ip) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 2 : 3;
+  return ips.sort((a, b) => score(a) - score(b)).map(ip => 'http://' + ip + ':' + H.webPort + '/');
+}
+let inviteShown = '';
+function renderInvite() {
+  const box = $('#lobby-qr'), urls = inviteUrls();
+  if (!urls.length) { box.classList.add('hidden'); inviteShown = ''; return; }
+  box.classList.remove('hidden');
+  if (inviteShown === urls.join()) return;
+  inviteShown = urls.join();
+  $('#qr-img').innerHTML = QR.svg(urls[0]);
+  $('#qr-url').textContent = urls.join('  ·  ');
+}
+
+/* ===================== IPHONE: entrar desde Safari ===================== */
+if (Net.web) {
+  // sin crear alboroques ni buscar: se entra directo al convite del móvil que sirve la página
+  $('#b-confirm').onclick = () => {
+    if (needName()) return;
+    overlay('Uniéndote al convite… 🍷', []);
+    Net.connect();
+  };
+  // el iPhone no tiene botón de atrás del sistema: uno propio en las pantallas sueltas
+  $('#web-back').onclick = () => window.onBack();
+  // vibración: Safari no la tiene
+  if (!navigator.vibrate) $('#pref-vib').closest('label').classList.add('hidden');
+}
+// Safari (y Chrome) solo dejan sonar el audio tras un toque: lo desbloqueamos al primero
+document.addEventListener('pointerdown', () => {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+}, { once: true, capture: true });
