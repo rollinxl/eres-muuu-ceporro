@@ -11,9 +11,9 @@
 <!-- PORTADA -->
 <section id="s-home" class="screen on home">
   <div class="home-art h"><img class="home-bg" src="img/home-h.webp" alt="">
-    <div class="home-frame"><img src="img/home-h.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play" aria-label="¡A JUGAR!"></button></div></div>
+    <div class="home-frame"><img src="img/home-h.webp" alt=""><img class="home-logo" src="img/logo.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play" aria-label="¡A JUGAR!"></button></div></div>
   <div class="home-art v"><img class="home-bg" src="img/home-v.webp" alt="">
-    <div class="home-frame"><img src="img/home-v.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play-v" aria-label="¡A JUGAR!"></button></div></div>
+    <div class="home-frame"><img src="img/home-v.webp" alt=""><img class="home-logo" src="img/logo.webp" alt="¡Eres muuu Ceporro! Versión manchega"><button class="play-hot" id="b-play-v" aria-label="¡A JUGAR!"></button></div></div>
   <div class="home-menu" id="home-menu">
     <div class="hm-shade" id="hm-shade"></div>
     <div class="hm-items">
@@ -28,7 +28,7 @@
 
 <!-- ELIGE TU AVATAR -->
 <section id="s-avatar" class="screen paper">
-  <div class="topbar"><button class="back" data-go="home">⬅</button><img class="title-sm" src="img/logo.webp" alt=""></div>
+  <div class="topbar"><img class="title-sm" src="img/logo.webp" alt=""></div>
   <div class="ribbon green">ELIGE TU AVATAR</div>
   <div id="avatars" class="avgrid"></div>
   <input id="in-name" class="name-in" maxlength="14" placeholder="¿Cómo te llaman en el pueblo?" autocomplete="off">
@@ -37,7 +37,7 @@
 
 <!-- CREAR O UNIRSE -->
 <section id="s-mode" class="screen paper">
-  <div class="topbar"><button class="back" data-go="avatar">⬅</button><img class="title-sm" src="img/logo.webp" alt=""></div>
+  <div class="topbar"><img class="title-sm" src="img/logo.webp" alt=""></div>
   <div class="me-card" id="me-card"></div>
   <div class="btns">
     <button class="big" id="b-create">🏠 Crear sala</button>
@@ -47,7 +47,7 @@
 
 <!-- AJUSTES -->
 <section id="s-settings" class="screen paper">
-  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/navaja.webp" alt="">Ajustes</h2></div>
+  <div class="topbar"><h2><img class="ico-h" src="icons/navaja.webp" alt="">Ajustes</h2></div>
   <div class="card">
     <label class="toggle"><span>🔊 Sonido</span><input type="checkbox" id="pref-sound"></label>
     <label class="toggle"><span>📳 Vibración</span><input type="checkbox" id="pref-vib"></label>
@@ -65,20 +65,20 @@
 
 <!-- RANKING -->
 <section id="s-ranking" class="screen paper">
-  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/queso.webp" alt="">Ranking</h2></div>
+  <div class="topbar"><h2><img class="ico-h" src="icons/queso.webp" alt="">Ranking</h2></div>
   <p class="muted center">Los más ceporros de las partidas jugadas en este móvil</p>
   <div class="card"><div id="rank-list" class="rank"></div></div>
 </section>
 
 <!-- CRÉDITOS -->
 <section id="s-credits" class="screen paper">
-  <div class="topbar"><button class="back" data-go="home">⬅</button><h2><img class="ico-h" src="icons/oveja.webp" alt="">Créditos</h2></div>
+  <div class="topbar"><h2><img class="ico-h" src="icons/oveja.webp" alt="">Créditos</h2></div>
   <div class="card rules">
     <p><b>¡Eres muuu Ceporro!</b> · Versión manchega</p>
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.7.2</p>
+    <p class="muted">Versión 1.8</p>
   </div>
 </section>
 
@@ -98,7 +98,6 @@
   </div>
   <div class="btns">
     <button class="big" id="b-open">Abrir la sala</button>
-    <button class="link" data-go="mode">Volver</button>
   </div>
 </section>
 
@@ -112,7 +111,6 @@
     <label>¿No sale? Escribe la IP del anfitrión</label>
     <div class="row"><input id="in-ip" placeholder="192.168.1.23" inputmode="decimal"><button id="b-ip">Entrar</button></div>
   </div>
-  <div class="btns"><button class="link" data-go="mode">Volver</button></div>
 </section>
 
 <!-- SALA DE ESPERA -->

@@ -405,3 +405,10 @@ button.cta.small{font-size:30px;max-width:300px;align-self:center}
 .topbar,#s-avatar>.ribbon,#s-avatar>.avgrid{flex-shrink:0}
 
 #ov-text{white-space:pre-line}
+
+/* ============ v1.8 · logo en la portada, sin botones de volver (gestos / barra nativa) ============ */
+.home-frame>img.home-logo{position:absolute;width:auto;height:auto;filter:drop-shadow(0 4px 0 rgba(43,27,14,.25));pointer-events:none}
+.home-art.h .home-logo{left:3%;top:4%;width:31%}
+.home-art.v .home-logo{left:8%;top:3.5%;width:84%}
+.topbar{justify-content:center}
+.topbar h2{margin-right:0}
