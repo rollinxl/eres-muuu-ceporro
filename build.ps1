@@ -24,7 +24,7 @@ New-Item -ItemType Directory -Force "$out\gen","$out\classes","$out\dex" | Out-N
 Write-Host "1/6 Recursos"
 Run "$bt\aapt2.exe" compile --dir "$here\res" -o "$out\res.zip"
 Run "$bt\aapt2.exe" link -o "$out\base.apk" -I $jar --manifest "$here\AndroidManifest.xml" -A "$here\assets" `
-    --java "$out\gen" --min-sdk-version 24 --target-sdk-version 34 --version-code 11 --version-name 1.8 "$out\res.zip"
+    --java "$out\gen" --min-sdk-version 24 --target-sdk-version 34 --version-code 12 --version-name 1.9 "$out\res.zip"
 
 Write-Host "2/6 Java"
 $srcs = @(Get-ChildItem "$here\src","$out\gen" -Recurse -Filter *.java | ForEach-Object FullName)

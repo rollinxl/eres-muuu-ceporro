@@ -484,7 +484,7 @@ $('#b-open').onclick = () => {
 
 function renderRooms(list) {
   const el = $('#rooms');
-  if (!list.length) { el.innerHTML = '<p class="muted">Buscando salas en la wifi… 📡</p>'; return; }
+  if (!list.length) { el.innerHTML = '<p class="muted">Buscando alboroques en la wifi… 📡</p>'; return; }
   el.innerHTML = list.map(r => `<button data-ip="${esc(r.ip)}" data-port="${r.port}">🏠 ${esc(r.name)} <small>${Net.native ? esc(r.ip) : ''}</small></button>`).join('');
 }
 $('#rooms').onclick = e => { const b = e.target.closest('button'); if (!b) return; overlay('Conectando…', []); Net.connect(b.dataset.ip, +b.dataset.port); };

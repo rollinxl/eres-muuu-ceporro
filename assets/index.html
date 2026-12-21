@@ -40,8 +40,8 @@
   <div class="topbar"><img class="title-sm" src="img/logo.webp" alt=""></div>
   <div class="me-card" id="me-card"></div>
   <div class="btns">
-    <button class="big" id="b-create">🏠 Crear sala</button>
-    <button class="big alt" id="b-join">🚪 Unirse a una sala</button>
+    <button class="big modebtn" id="b-create"><img class="ico" src="icons/bombo.webp" alt=""><span>Crea un alboroque</span></button>
+    <button class="big alt modebtn" id="b-join"><img class="ico" src="icons/botijo.webp" alt=""><span>Únete al convite</span></button>
   </div>
 </section>
 
@@ -78,13 +78,13 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.8</p>
+    <p class="muted">Versión 1.9</p>
   </div>
 </section>
 
 <!-- CREAR -->
 <section id="s-create" class="screen">
-  <h2>Crear sala</h2>
+  <h2><img class="ico-h" src="icons/bombo.webp" alt="">Crea un alboroque</h2>
   <div class="card">
     <label>Nombre de la sala</label>
     <input id="in-room" maxlength="22">
@@ -103,9 +103,10 @@
 
 <!-- UNIRSE -->
 <section id="s-join" class="screen">
-  <h2>Salas cerca</h2>
+  <h2><img class="ico-h" src="icons/botijo.webp" alt="">Únete al convite</h2>
+  <p class="muted center">Alboroques montaos en esta wifi:</p>
   <div class="card">
-    <div id="rooms" class="rooms"><p class="muted">Buscando salas en la wifi… 📡</p></div>
+    <div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… 📡</p></div>
   </div>
   <div class="card">
     <label>¿No sale? Escribe la IP del anfitrión</label>

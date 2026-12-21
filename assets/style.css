@@ -412,3 +412,9 @@ button.cta.small{font-size:30px;max-width:300px;align-self:center}
 .home-art.v .home-logo{left:8%;top:3.5%;width:84%}
 .topbar{justify-content:center}
 .topbar h2{margin-right:0}
+
+/* ============ v1.9 · alboroque (bombo) y convite (botijo) ============ */
+button.modebtn{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px}
+button.modebtn .ico{width:64px;height:64px}
+button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
+@media (orientation: landscape){ button.modebtn .ico{width:52px;height:52px} }
