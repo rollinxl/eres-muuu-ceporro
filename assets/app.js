@@ -227,6 +227,25 @@ window.onNative = function (s) {
       else if (m.t === 'answers') onAnswers(m);
       break;
     }
+    case 'update': {
+      Upd.info = ev;
+      if (ev.available) { if (ev.manual || (current === 'home' && store.get('skipVer', '') !== ev.latest)) offerUpdate(ev); }
+      else if (ev.manual) toast('Ya tienes la última versión (' + ev.current + ') 👌');
+      break;
+    }
+    case 'updateError': if (ev.manual) toast('No se ha podido comprobar. ¿Hay internet?'); break;
+    case 'updProgress': $('#ov-text').textContent = 'Descargando la versión ' + (Upd.info ? Upd.info.latest : '') + '…' + (ev.pct >= 0 ? ' ' + ev.pct + '%' : ''); break;
+    case 'updNeedPerm':
+      overlay('Android pide permiso para que el juego instale su actualización.\n\nActiva «Permitir de esta fuente», vuelve aquí y pulsa Actualizar otra vez.',
+        [['Actualizar', () => startUpdate(Upd.info)], ['Más tarde', hideOverlay]]);
+      break;
+    case 'updInstalling': overlay('Confirma la instalación en la ventana de Android 👇', [['Cerrar', hideOverlay]]); break;
+    case 'updDone': hideOverlay(); break;
+    case 'updCancelled': overlay('Actualización cancelada. Puedes hacerla cuando quieras desde Ajustes.', [['Vale', hideOverlay]]); break;
+    case 'updFailed':
+      overlay('No se ha podido actualizar 😕\n' + (ev.error || ''),
+        [['Descargar en el navegador', () => { Android.openUrl(Upd.info ? (Upd.info.url || Upd.info.page) : ''); hideOverlay(); }], ['Cerrar', hideOverlay]]);
+      break;
     case 'disconnected':
       if (leaving || H) break;
       overlay('Se ha perdío la conexión con el anfitrión 📵', [['Reconectar', reconnect], ['Salir', goHome]]);
@@ -591,3 +610,27 @@ setInterval(() => {
 
 renderAvatars();
 if (!Net.native) document.title += ' (modo navegador)';
+
+/* ===================== ACTUALIZACIONES (Releases de GitHub) ===================== */
+const Upd = { info: null };
+const hasUpd = () => !!(window.Android && Android.checkUpdate);
+function cleanNotes(t) {
+  return String(t || '').replace(/\r/g, '').replace(/[*_`#>]/g, '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6).join('\n').slice(0, 400);
+}
+function offerUpdate(u) {
+  const mb = u.size ? ' (' + (u.size / 1048576).toFixed(1) + ' MB)' : '';
+  overlay('¡Hay versión nueva! 🎉\nTienes la ' + u.current + ' y ya está la ' + u.latest + mb + '.\n\n' + cleanNotes(u.notes),
+    [['Actualizar', () => startUpdate(u)], ['Más tarde', () => { store.set('skipVer', u.latest); hideOverlay(); }]]);
+}
+function startUpdate(u) {
+  if (!u || !u.url) return;
+  overlay('Descargando la versión ' + u.latest + '…', []);
+  Android.installUpdate(u.url);
+}
+if (hasUpd()) {
+  $('#app-ver').textContent = Android.appVersion();
+  $('#b-update').onclick = () => { toast('Mirando si hay versión nueva…'); Android.checkUpdate(true); };
+  setTimeout(() => Android.checkUpdate(false), 1500);
+} else {
+  $('#upd-card').classList.add('hidden');
+}

@@ -1,6 +1,8 @@
 package com.manchego.ceporro;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -14,6 +16,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private Net net;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,6 +32,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient());
         net = new Net(this);
+        updater = new Updater(this);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
@@ -38,6 +42,12 @@ public class MainActivity extends Activity {
     void emit(JSONObject ev) {
         final String js = "window.onNative&&window.onNative(" + JSONObject.quote(ev.toString()) + ")";
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && Updater.ACTION_STATUS.equals(intent.getAction())) updater.onStatus(intent);
     }
 
     @Override
@@ -65,6 +75,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sendToHost(String data) { net.sendToHost(data); }
         @JavascriptInterface public void disconnect() { net.disconnect(); }
         @JavascriptInterface public String localIps() { return net.localIps(); }
+        @JavascriptInterface public String appVersion() { return updater.currentVersion(); }
+        @JavascriptInterface public void checkUpdate(boolean manual) { updater.check(manual); }
+        @JavascriptInterface public void installUpdate(String url) { updater.install(url); }
+        @JavascriptInterface public void openUrl(String url) {
+            if (url == null || !url.startsWith("https://github.com/" + Updater.REPO)) return; // solo nuestro repositorio
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
+        }
         @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
     }
 }

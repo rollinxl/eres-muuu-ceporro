@@ -403,3 +403,5 @@ button.cta.small{font-size:30px;max-width:300px;align-self:center}
 .title-sm{max-height:110px}
 @media (orientation: landscape){ .title-sm{max-height:78px} }
 .topbar,#s-avatar>.ribbon,#s-avatar>.avgrid{flex-shrink:0}
+
+#ov-text{white-space:pre-line}
