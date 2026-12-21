@@ -387,7 +387,7 @@ function goHome() {
   show('home');
 }
 function askLeave() {
-  overlay(H ? '¿Acabar el alboroque? Se acaba la partida pa\' todos.' : '¿Seguro que te quieres ir del convite?', [['Sí, salir', goHome], ['No, que me quedo', hideOverlay]]);
+  overlay(H ? '¿Acabar el alboroque? Se acaba la partida pa\' todos.' : '¿Adónde vas, zangüango?', [['Sí, salir', goHome], ['No, que me quedo', hideOverlay]]);
 }
 window.onBack = function () {
   if (!$('#overlay').classList.contains('hidden')) { hideOverlay(); return 'ok'; }
