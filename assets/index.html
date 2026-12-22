@@ -78,26 +78,25 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.16</p>
+    <p class="muted">Versión 1.17</p>
   </div>
 </section>
 
 <!-- CREAR -->
-<section id="s-create" class="screen">
-  <h2><img class="ico-h" src="icons/bombo.webp" alt="">Crea un alboroque</h2>
-  <div class="card">
-    <label>Nombre del alboroque</label>
-    <input id="in-room" maxlength="22">
-    <label>Puntos de ceporro pa' perder</label>
-    <div class="seg" id="seg-target"><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button><button data-v="15">15</button></div>
-    <label>Segundos pa' contestar</label>
-    <div class="seg" id="seg-time"><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div>
-    <label>Preguntas</label>
-    <button id="b-mix" class="mix"><img class="ico" src="icons/salchicha.webp" alt=""><span>Mezcla de todo <small>(todas las categorías al azar)</small></span></button>
-    <div id="cats" class="cats"></div>
-  </div>
-  <div class="btns">
-    <button class="big" id="b-open">¡Que empiece el alboroque!</button>
+<section id="s-create" class="screen crear">
+  <div class="cr-bg"></div>
+  <div class="cr-frame">
+    <div class="cr-p"><div class="cr-i a">
+      <h2 class="sr">Crea un alboroque</h2>
+      <input id="in-room" class="cr-name" maxlength="22" aria-label="Nombre del alboroque">
+      <div class="cr-seg t" id="seg-target" role="group" aria-label="Puntos de ceporro pa' perder"><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button><button data-v="15">15</button></div>
+      <div class="cr-seg s" id="seg-time" role="group" aria-label="Segundos pa' contestar"><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div>
+    </div></div>
+    <div class="cr-p"><div class="cr-i b">
+      <button id="b-mix" class="cr-row"><span class="ck"></span><img class="ico" src="icons/salchicha.webp" alt=""><span class="tx">Mezcla de todo</span><small>todas al azar</small></button>
+      <div id="cats"></div>
+      <button class="cr-go" id="b-open" aria-label="¡Que empiece el alboroque!"></button>
+    </div></div>
   </div>
 </section>
 
@@ -181,12 +180,27 @@
   <p class="drum">Y el Ceporro del Pueblo es…</p>
   <div id="end-loser" class="loser"></div>
   <h1 class="endtitle">¡ERES MUUU<br>CEPORRO!</h1>
-  <p class="laugh">Tenéis <b id="t-laugh">60</b> segundos pa' reíros 🤣</p>
+  <p class="laugh">Reíros a gusto 🤣 · Entrega de premios en <b id="t-laugh">10</b></p>
   <div class="card"><div id="end-score" class="plist score"></div></div>
   <div class="btns">
-    <button class="big host-only" id="b-again">Otra partida</button>
+    <button class="big" id="b-again">¡A por los premios! 🏆</button>
     <button class="link" id="b-leave2">Salir</button>
   </div>
+</section>
+
+<!-- PREMIOS -->
+<section id="s-premios" class="screen premios">
+  <div class="pm-bg"></div>
+  <div class="pm-stage">
+    <img class="pm-ban" src="img/premios-banderola.webp" alt="¡Enhorabuena!">
+    <div class="pm-pod">
+      <div class="pm-slot p1" data-p="1"><i class="pm-rays"></i><img class="pm-tr" src="img/premio-1.webp" alt="Primer premio"><div class="pm-name"><span></span></div></div>
+      <div class="pm-slot p2" data-p="2"><img class="pm-tr" src="img/premio-2.webp" alt="Segundo premio"><div class="pm-name"><span></span></div></div>
+      <div class="pm-slot p3" data-p="3"><img class="pm-tr" src="img/premio-3.webp" alt="Tercer premio"><div class="pm-name"><span></span></div></div>
+    </div>
+    <button id="b-pieza" aria-label="¡Otra pieza!"><img src="img/premios-boton.webp" alt=""></button>
+  </div>
+  <div class="pm-conf" id="pm-conf"></div>
 </section>
 
 <!-- INSTRUCCIONES (panel a pantalla completa) -->
@@ -202,7 +216,7 @@
         <li><b>Escribe con el dedo</b> lo que crees que va a contestar la mayoría. Tienes 30 segundos (se puede cambiar).</li>
         <li><b>Se enseñan todas las respuestas</b> y cada uno marca las que <b>no coinciden con la mayoría</b>.</li>
         <li><b>Si más de la mitad te marca</b>, te comes un <b>punto de ceporro</b>. Si la dejas en blanco, también.</li>
-        <li><b>El primero que llegue al límite</b> de puntos es proclamado <b>EL CEPORRO DEL PUEBLO</b>, y los demás tienen un minuto pa' reírse de él.</li>
+        <li><b>El primero que llegue al límite</b> de puntos es proclamado <b>EL CEPORRO DEL PUEBLO</b>, y luego viene la entrega de premios, con podio pa' los tres más ceporros.</li>
       </ol>
       <p class="cats-legend">
         <span style="background:#C8860D">🌾 Sabiduría manchega</span>

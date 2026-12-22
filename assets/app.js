@@ -32,7 +32,7 @@ const Net = (function () {
   const A = window.Android;
   if (A) return {
     native: true,
-    host: room => A.startHost(room), stopHost: () => A.stopHost(),
+    host: room => A.startHost(room), setRoom: room => A.setRoom(room), stopHost: () => A.stopHost(),
     sendTo: (cid, o) => A.sendTo(cid, JSON.stringify(o)), broadcast: o => A.broadcast(JSON.stringify(o)),
     discover: () => A.startDiscovery(), stopDiscover: () => A.stopDiscovery(),
     connect: (ip, port) => A.connect(ip, port || 47800), send: o => A.sendToHost(JSON.stringify(o)),
@@ -81,6 +81,7 @@ const Net = (function () {
   });
   return {
     native: false,
+    setRoom(room) { hostRoom = room; if (beacon) this.host(room); },
     host(room) { hostRoom = room; clearInterval(beacon); beacon = setInterval(() => bc.postMessage({ k: 'beacon', from: tab, room }), 1000); bc.postMessage({ k: 'beacon', from: tab, room }); emit({ type: 'hosting', ips: 'pestaña ' + tab, port: 0 }); },
     stopHost() { clearInterval(beacon); hostRoom = null; clients.forEach(c => bc.postMessage({ k: 'close', from: tab, to: c })); clients.clear(); },
     sendTo(cid, o) { bc.postMessage({ k: 'h2c', from: tab, to: cid, data: JSON.stringify(o) }); },
@@ -107,6 +108,9 @@ let lastConn = null;     // {ip, port} para reconectar
 let leaving = false;
 let submittedRound = -1, votedRound = -1, picks = new Set();
 let localDeadline = 0, lastPhaseKey = '';
+const LAUGH_TIME = 10;     // segundos de cachondeo antes de los premios
+let awardsOn = false;      // los premios ya han salido en este final
+let rest = null;           // entre piezas: 'edit' (cambiando avatar o ajustes) o 'ready' (de vuelta en la espera)
 
 /* ===================== ÁRBITRO ===================== */
 let pidSeq = 0;
@@ -228,6 +232,12 @@ function hostEndVote() {
   H.deadline = 0;
   hostPush();
 }
+/* Tras los premios: mismo grupo, mismo alboroque, con los ajustes que haya puesto el anfitrión. */
+function hostReopen(room) {
+  H.room = room; Net.setRoom(room);
+  H.settings = { target: settings.target, time: settings.time, cats: playCats() };
+  rest = null; hostPush();
+}
 function hostNewGame() {
   clearTimeout(H.timer);
   for (const id of H.order) H.players[id].score = 0;
@@ -297,9 +307,12 @@ function onState(st) {
   S = st;
   if (st.timeLeft) localDeadline = Date.now() + st.timeLeft;
   if (changed) {
+    // partida nueva: las rondas vuelven a empezar por la 1, así que lo enviado antes ya no cuenta
+    if (st.phase === 'lobby') { submittedRound = votedRound = -1; answers = { round: -1, list: [] }; }
     if (st.phase === 'answer') { picks = new Set(); clearPad(); }
     if (st.phase === 'vote') picks = new Set();
-    if (st.phase === 'end') { laughEnd = Date.now() + 60000; recordGame(st); }
+    if (st.phase === 'end') { laughEnd = Date.now() + LAUGH_TIME * 1000; awardsOn = false; recordGame(st); }
+    if (st.phase !== 'lobby') { rest = null; stopAwards(); }
     if (st.phase === 'answer' || st.phase === 'end') buzz(st.phase === 'end' ? [200, 100, 200, 100, 400] : 80);
   }
   render(changed);
@@ -319,7 +332,10 @@ function render(changed) {
   if (!S) return;
   const meP = S.players.find(p => p.id === myPid);
   const inRound = meP && meP.inRound;
-  switch (S.phase) {
+  // Entre pieza y pieza cada uno está a lo suyo: no se le saca de donde esté hasta que empiece la siguiente
+  if (S.phase === 'lobby' && (rest === 'edit' || current === 'premios')) return;
+  if (S.phase === 'end' && (rest === 'edit' || (awardsOn && !rest))) return;
+  switch (rest === 'ready' ? 'lobby' : S.phase) {
     case 'lobby': {
       show('lobby');
       $('#lobby-room').textContent = S.room;
@@ -417,6 +433,7 @@ function goHome() {
   Net.disconnect();
   setTimeout(() => { leaving = false; }, 500);
   document.body.classList.remove('is-host');
+  rest = null; awardsOn = false; stopAwards(); submittedRound = votedRound = -1;
   S = null; myPid = null; lastPhaseKey = ''; answers = { round: -1, list: [] };
   show('home');
 }
@@ -428,6 +445,7 @@ window.onBack = function () {
   if (howtoOpen()) { closeHowto(); return 'ok'; }
   if (homeMenu.classList.contains('open')) { closeMenu(); return 'ok'; }
   if (current === 'home') return 'exit';
+  if (S && rest === 'edit') { rest = 'ready'; render(true); return 'ok'; }
   const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', create: 'mode', join: 'mode' };
   if (backTo[current]) { show(backTo[current]); return 'ok'; }
   askLeave(); return 'ok';
@@ -458,7 +476,7 @@ $('#hm-shade').onclick = closeMenu;
 $('#b-howto').onclick = () => { closeMenu(); openHowto(); };
 $('#b-howto-close').onclick = closeHowto;
 $('#b-confirm').onclick = () => {
-  if (needName()) return;
+  if (needName() || backToConvite()) return;
   const a = avatarById(me.avatar);
   $('#me-card').innerHTML = `${avHtml(me.avatar, 'me-av')}<div><b>${esc(me.name)}</b><small>${esc(a ? a.n : '')}</small></div>`;
   show('mode');
@@ -499,10 +517,11 @@ function renderSettings() {
   for (const [id, k] of [['#seg-target', 'target'], ['#seg-time', 'time']])
     document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('sel', +b.dataset.v === settings[k]));
   $('#b-mix').classList.toggle('sel', settings.mix);
+  $('#b-mix .ck').textContent = settings.mix ? '✓' : '';
   $('#cats').classList.toggle('off', settings.mix);
   $('#cats').innerHTML = Object.entries(CATS).map(([k, c]) => {
     const on = !settings.mix && settings.cats.includes(k);
-    return `<button data-c="${k}" class="${on ? 'sel' : ''}" style="background:${c.col}" ${settings.mix ? 'disabled' : ''}><span class="ck">${on ? '✓' : ''}</span>${c.ico} ${esc(c.n)} <small>(${Q[k].length})</small></button>`;
+    return `<button data-c="${k}" class="cr-row ${on ? 'sel' : ''}" ${settings.mix ? 'disabled' : ''}><span class="ck">${on ? '✓' : ''}</span><span class="em">${c.ico}</span><span class="tx">${esc(c.n)}</span><small>${Q[k].length}</small></button>`;
   }).join('');
 }
 $('#b-mix').onclick = () => {
@@ -519,7 +538,8 @@ $('#cats').onclick = e => {
 };
 $('#b-open').onclick = () => {
   store.set('settings', settings);
-  hostCreate(($('#in-room').value.trim() || 'Casa de ' + me.name).slice(0, 22));
+  const room = ($('#in-room').value.trim() || 'Casa de ' + me.name).slice(0, 22);
+  if (H) hostReopen(room); else hostCreate(room);
 };
 
 function renderRooms(list) {
@@ -532,7 +552,8 @@ $('#b-ip').onclick = () => { const ip = $('#in-ip').value.trim(); if (!ip) retur
 
 $('#b-start').onclick = () => H && hostStartRound();
 $('#b-next').onclick = () => H && hostStartRound();
-$('#b-again').onclick = () => H && hostNewGame();
+$('#b-again').onclick = () => showAwards();
+$('#b-pieza').onclick = otraPieza;
 $('#b-force').onclick = () => { if (!H) return; if (H.phase === 'answer') hostEndAnswer(); else if (H.phase === 'vote') hostEndVote(); };
 $('#b-leave').onclick = askLeave;
 $('#b-leave2').onclick = askLeave;
@@ -625,6 +646,77 @@ function submitVote() {
   sendGame({ t: 'vote', round: S.round, picks: sel });
 }
 
+/* ===================== PREMIOS =====================
+   Cada móvil los monta solo con el marcador que ya tiene, así que salen en todos los conectados. */
+let awardTimers = [];
+/* Puestos por puntos: los empatados comparten puesto. Con 0 puntos no hay premio que valga. */
+function podium(players) {
+  const pts = [...new Set(players.map(p => p.score))].filter(n => n > 0).sort((a, b) => b - a).slice(0, 3);
+  return [0, 1, 2].map(i => i < pts.length ? players.filter(p => p.score === pts[i]).map(p => p.name) : []);
+}
+function joinNames(n) {
+  if (n.length > 3) return n.slice(0, 2).join(', ') + ' y ' + (n.length - 2) + ' más';
+  return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || '');
+}
+function fitNames() {
+  document.querySelectorAll('.pm-name').forEach(el => {
+    const s = el.firstElementChild, w = el.clientWidth * 0.92, h = el.clientHeight;
+    if (!w || !h) return;
+    let f = h * 0.68; s.style.fontSize = f + 'px';
+    while (f > 6 && (s.offsetWidth > w || s.offsetHeight > h || s.scrollWidth > s.offsetWidth + 1)) { f -= 0.5; s.style.fontSize = f + 'px'; }
+  });
+}
+function stopAwards() { awardTimers.forEach(clearTimeout); awardTimers = []; $('#pm-conf').innerHTML = ''; }
+function showAwards() {
+  if (!S || S.phase !== 'end' || awardsOn) return;
+  stopAwards(); awardsOn = true;
+  const places = podium(S.players), scr = $('#s-premios'), slot = n => $('.pm-slot.p' + n);
+  scr.classList.remove('done');
+  [1, 2, 3].forEach(n => {
+    const names = places[n - 1];
+    slot(n).classList.remove('in'); slot(n).classList.toggle('empty', !names.length);
+    slot(n).querySelector('.pm-name span').textContent = names.length ? joinNames(names) : 'Desierto';
+  });
+  show('premios'); fitNames();
+  const at = (ms, fn) => awardTimers.push(setTimeout(fn, ms));
+  let t = 700;
+  for (const n of [3, 2, 1]) {
+    const full = places[n - 1].length > 0;
+    at(t, () => slot(n).classList.add('in'));
+    if (full) at(t + 480, () => { beep(n === 1 ? 160 : 200, 0.12); buzz(n === 1 ? [120, 60, 220] : 70); });
+    if (full && n > 1) at(t + 800, () => beep(n === 3 ? 520 : 660, 0.14));
+    if (n === 1) { [523, 659, 784, 1047].forEach((f, i) => at(t + 800 + i * 150, () => beep(f, i === 3 ? 0.45 : 0.13))); at(t + 700, confetti); }
+    t += full ? 1700 : 700;
+  }
+  at(t, () => scr.classList.add('done'));
+}
+function confetti() {
+  const col = ['#E8A317', '#A3213A', '#5E7F1E', '#2E6FB7', '#FFF6E0'];
+  $('#pm-conf').innerHTML = Array.from({ length: 46 }, (_, i) =>
+    `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${col[i % 5]};animation-delay:${(Math.random() * 1.6).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 2).toFixed(2)}s"></i>`).join('');
+}
+/* «¡Otra pieza!»: el anfitrión vuelve a montar el alboroque y los demás a elegir avatar, sin que nadie salga del convite. */
+function otraPieza() {
+  if (!S) return;
+  stopAwards(); rest = 'edit';
+  if (H) { $('#in-room').value = H.room; renderSettings(); show('create'); hostNewGame(); }
+  else { renderAvatars(); show('avatar'); }
+}
+function backToConvite() {
+  if (!S || rest !== 'edit') return false;
+  Net.send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
+  rest = 'ready'; render(true);
+  return true;
+}
+/* Alto real de la ventana: en Safari 100vh cuenta también lo que tapa la barra. */
+function setVh() {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // teclado abierto
+  document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
+  fitNames();
+}
+window.addEventListener('resize', setVh); setVh();
+document.addEventListener('focusout', () => setTimeout(setVh, 300));
+
 /* ===================== RELOJ ===================== */
 let laughEnd = 0, lastBeep = -1, actx = null;
 function beep(f, d) {
@@ -647,6 +739,7 @@ setInterval(() => {
     if (left === 0 && votedRound !== S.round && current === 'vote') submitVote();
   } else if (S.phase === 'end') {
     $('#t-laugh').textContent = Math.max(0, Math.ceil((laughEnd - Date.now()) / 1000));
+    if (Date.now() >= laughEnd && !awardsOn && current === 'end' && $('#overlay').classList.contains('hidden')) showAwards();
   }
 }, 200);
 
@@ -700,7 +793,7 @@ function renderInvite() {
 if (Net.web) {
   // sin crear alboroques ni buscar: se entra directo al convite del móvil que sirve la página
   $('#b-confirm').onclick = () => {
-    if (needName()) return;
+    if (needName() || backToConvite()) return;
     overlay('Uniéndote al convite…', []);
     Net.connect();
   };

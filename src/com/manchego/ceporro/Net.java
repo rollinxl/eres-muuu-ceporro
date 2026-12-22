@@ -137,6 +137,9 @@ class Net {
 
     // ================= ANFITRIÓN =================
 
+    /** Cambia el nombre que se anuncia por la wifi sin echar a nadie. */
+    void setRoom(String room) { roomName = room; }
+
     synchronized void startHost(String room) {
         stopHost();
         roomName = room;

@@ -442,3 +442,106 @@ body.web *{-webkit-tap-highlight-color:transparent}
 .mix.sel::after{content:'✓';margin-left:auto;font-weight:900;font-size:20px;background:var(--ink);color:var(--yellow);border-radius:6px;width:26px;height:26px;display:grid;place-items:center;flex:0 0 26px}
 img.bota{height:1.9em;vertical-align:middle;margin-left:4px}
 .ans .stamp{top:14px;right:-40px;padding:3px 44px;font-size:12px;letter-spacing:.3px}
+
+/* ============ v1.17 · crear alboroque sobre el cartel ============
+   El cartel va en dos mitades: apiladas en vertical y una al lado de la otra en apaisado.
+   --w es el ancho de cada mitad (1024x780) y todo lo demás sale de ella. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.screen.crear{padding:0;overflow:hidden;background:#6b3d1c;--w:min(108vw,calc(var(--vh,1vh)*100*.6564))}
+.cr-bg{position:absolute;inset:-30px;background:url(img/crear-b.webp) center/cover;filter:blur(18px) brightness(.5)}
+.cr-frame{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cr-p{flex:0 0 auto;width:min(100vw,var(--w));height:calc(var(--w)*.7617);overflow:hidden;position:relative}
+.cr-i{position:absolute;left:50%;top:0;width:var(--w);height:100%;margin-left:calc(var(--w)/-2);background:center/100% 100% no-repeat}
+.cr-i.a{background-image:url(img/crear-a.webp)}
+.cr-i.b{background-image:url(img/crear-b.webp)}
+@media (orientation: landscape){
+  .screen.crear{--w:min(55vw,calc(var(--vh,1vh)*100*1.3128))}
+  .cr-frame{flex-direction:row}
+  .cr-p{width:min(50vw,var(--w))}
+}
+.crear button{position:absolute;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.crear button:active{transform:none;box-shadow:none}
+.crear input.cr-name{position:absolute;left:14.6%;top:34.4%;width:65.2%;height:11%;padding:0 3%;border:0;background:none;text-align:center;font-weight:900;font-size:calc(var(--w)*.042)}
+.crear input.cr-name:focus{box-shadow:inset 0 0 0 3px var(--wine);border-radius:12px}
+.cr-seg button{width:14.6%;height:19.2%;transform:translate(-50%,-50%);border-radius:50%;color:transparent}
+.cr-seg.t button{top:64.4%} .cr-seg.s button{top:90.6%;height:18.6%}
+.cr-seg.t button:nth-child(1){left:25.1%} .cr-seg.t button:nth-child(2){left:41.7%}
+.cr-seg.t button:nth-child(3){left:58.2%} .cr-seg.t button:nth-child(4){left:74.7%}
+.cr-seg.s button:nth-child(1){left:24.2%} .cr-seg.s button:nth-child(2){left:41.6%}
+.cr-seg.s button:nth-child(3){left:58.5%} .cr-seg.s button:nth-child(4){left:75.3%}
+.crear .cr-seg button:active{transform:translate(-50%,-46%)}
+.crear .cr-seg button.sel{background:rgba(163,33,58,.2);box-shadow:0 0 0 calc(var(--w)*.008) var(--wine),0 0 calc(var(--w)*.03) rgba(163,33,58,.6)}
+.cr-seg button.sel::after{content:'✓';position:absolute;right:-6%;top:-6%;width:36%;height:36%;border-radius:50%;display:grid;place-items:center;background:var(--wine);color:var(--cream);font-size:calc(var(--w)*.032);line-height:1;border:2px solid var(--ink)}
+.crear .cr-row{left:12.2%;width:74.4%;display:flex;align-items:center;gap:calc(var(--w)*.016);padding:0 4.5% 0 4%;color:var(--ink);font-weight:900;font-size:calc(var(--w)*.037);text-align:left;opacity:1}
+.cr-row .tx{white-space:nowrap}
+.cr-row small{margin-left:auto;font-size:.68em;font-weight:800;opacity:.75;white-space:nowrap}
+.cr-row .ico,.cr-row .em{flex:0 0 1.4em;width:1.4em;height:1.4em;line-height:1.4em;text-align:center}
+.cr-row .ck{flex:0 0 1.25em;height:1.25em;border-radius:.28em;border:2px solid var(--ink);background:rgba(255,255,255,.65);display:grid;place-items:center;font-size:.95em;line-height:1}
+.cr-row.sel .ck{background:var(--wine);color:var(--cream)}
+.crear #b-mix{top:9.2%;height:10.6%}
+#cats .cr-row:nth-child(1){top:21.4%;height:9.4%} #cats .cr-row:nth-child(2){top:32.4%;height:9.4%}
+#cats .cr-row:nth-child(3){top:43.3%;height:9.8%} #cats .cr-row:nth-child(4){top:54.6%;height:10.6%;width:66%}
+#cats .cr-row:not(.sel)>*{opacity:.62}
+#cats.off .cr-row>*{opacity:.32}
+.crear .cr-go{left:10.4%;top:70%;width:79.4%;height:26.4%;border-radius:18px}
+.crear .cr-go:active{background:rgba(0,0,0,.18)}
+
+/* ============ v1.17 · premios ============
+   Vertical: el cuadro entero. Apaisado: paisaje a toda pantalla con banderola, podio y botón sueltos.
+   Los puestos van en % del podio, así que valen para los dos. */
+.screen.premios{padding:0;overflow:hidden;background:#7cc4f5}
+.pm-bg{position:absolute;inset:-30px;background:url(img/premios-v.webp) center/cover;filter:blur(16px)}
+.pm-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--pw:min(100vw,calc(var(--vh,1vh)*100*.5311));width:var(--pw);height:calc(var(--pw)*1.8829);background:url(img/premios-v.webp) center/100% 100%}
+.pm-ban{display:none}
+.pm-pod{position:absolute;left:0;top:45.32%;width:100%;height:27.66%}
+.pm-slot .pm-tr{position:absolute;transform:translateX(-50%);transform-origin:50% 100%;opacity:0;width:auto;max-width:none;pointer-events:none}
+.p1 .pm-tr{left:49.6%;bottom:90.5%;height:84%}
+.p2 .pm-tr{left:17.7%;bottom:47.5%;height:60%}
+.p3 .pm-tr{left:81.5%;bottom:43.4%;height:60%}
+.pm-name{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.02;color:#6d1420;opacity:0}
+.pm-name span{display:block;max-width:none}
+.p1 .pm-name{left:35%;top:41.2%;width:29%;height:13.4%}
+.p2 .pm-name{left:6.2%;top:79%;width:24.8%;height:12.2%}
+.p3 .pm-name{left:68.8%;top:82.2%;width:24.4%;height:12.2%}
+.pm-slot.in .pm-tr{animation:pm-drop .95s both}
+.pm-slot.in .pm-name{animation:pm-pop .45s .8s cubic-bezier(.2,1.6,.4,1) both}
+.pm-slot.empty .pm-tr,.pm-slot.empty .pm-rays{display:none}
+.pm-slot.empty.in .pm-name{animation-delay:0s;color:#a08a63;font-style:italic}
+@keyframes pm-drop{
+  0%{opacity:1;transform:translate(-50%,-130vh) rotate(-16deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  50%{transform:translate(-50%,0) scale(1.16,.8)}
+  66%{transform:translate(-50%,-11%) scale(.95,1.07) rotate(4deg)}
+  80%{transform:translate(-50%,0) scale(1.06,.94)}
+  91%{transform:translate(-50%,-2%) scale(.99,1.02)}
+  100%{opacity:1;transform:translate(-50%,0)}
+}
+@keyframes pm-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.pm-rays{position:absolute;left:49.6%;bottom:132%;width:0;height:0;opacity:0}
+.pm-rays::before{content:'';position:absolute;--d:calc(var(--pw)*.86);left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,226,92,.75) 0 10deg,transparent 10deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:spin 18s linear infinite}
+.p1.in .pm-rays{animation:pm-fade .6s .7s both}
+@keyframes pm-fade{from{opacity:0}to{opacity:1}}
+#b-pieza{position:absolute;left:8%;top:84.4%;width:84%;height:13%;padding:0;border:0;background:none;box-shadow:none;border-radius:40px}
+#b-pieza img{display:none;width:100%}
+#b-pieza:active{transform:none;background:rgba(0,0,0,.14)}
+.pm-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pm-conf i{position:absolute;top:-16px;width:9px;height:14px;border:1px solid rgba(43,27,14,.4);animation:pm-fall 3s linear both}
+@keyframes pm-fall{to{transform:translate(20px,112vh) rotate(760deg)}}
+@media (orientation: landscape){
+  .pm-bg{inset:0;background-image:url(img/premios-h.webp);background-position:center bottom;filter:none}
+  .pm-stage{left:0;top:0;transform:none;width:100%;height:100%;background:none;--pw:min(53vw,calc(var(--vh,1vh)*100*1.13))}
+  .pm-pod{left:auto;right:max(1vw,env(safe-area-inset-right));top:auto;bottom:0;width:var(--pw);height:calc(var(--pw)*.5208);background:url(img/premios-podio.webp) center/100% 100%}
+  .p1 .pm-tr{height:73%} .p2 .pm-tr,.p3 .pm-tr{height:64%}
+  .pm-ban{display:block;position:absolute;left:max(1.5vw,env(safe-area-inset-left));top:4%;width:min(43vw,calc(var(--vh,1vh)*100*1.15))}
+  #b-pieza{left:max(4vw,env(safe-area-inset-left));top:auto;bottom:6%;width:min(38vw,calc(var(--vh,1vh)*100*1));height:auto}
+  #b-pieza img{display:block}
+  #b-pieza:active{background:none;transform:translateY(3px)}
+  .premios.done #b-pieza{animation:pm-pulse 1.3s ease-in-out infinite}
+}
+@keyframes pm-pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion: reduce){
+  .pm-slot.in .pm-tr,.pm-slot.in .pm-name{animation:pm-fade .4s both}
+  .pm-slot.in .pm-tr{transform:translateX(-50%)}
+  .pm-rays::before,.premios.done #b-pieza{animation:none} .pm-conf{display:none}
+}

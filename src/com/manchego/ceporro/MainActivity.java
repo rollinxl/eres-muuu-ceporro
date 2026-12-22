@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface public void startHost(String room) { net.startHost(room); }
+        @JavascriptInterface public void setRoom(String room) { net.setRoom(room); }
         @JavascriptInterface public void stopHost() { net.stopHost(); }
         @JavascriptInterface public void sendTo(int cid, String data) { net.sendTo(cid, data); }
         @JavascriptInterface public void broadcast(String data) { net.broadcast(data); }
