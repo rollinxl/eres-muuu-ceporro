@@ -27,12 +27,16 @@
 </section>
 
 <!-- ELIGE TU AVATAR -->
-<section id="s-avatar" class="screen paper">
-  <div class="topbar"><img class="title-sm" src="img/logo.webp" alt=""></div>
-  <div class="ribbon green">ELIGE TU AVATAR</div>
-  <div id="avatars" class="avgrid"></div>
-  <input id="in-name" class="name-in" maxlength="14" placeholder="¿Cómo te llaman en el pueblo?" autocomplete="off">
-  <div class="burst-wrap"><button class="cta" id="b-confirm">CONFIRMAR</button></div>
+<section id="s-avatar" class="screen avsel">
+  <div class="av-frame">
+    <div class="av-fondo"></div>
+    <h2 class="sr">Elige tu avatar</h2>
+    <button id="av-back" class="av-back" aria-label="Volver"></button>
+    <div id="avatars" class="avgrid"></div>
+    <div class="av-track" id="av-track"><img id="av-thumb" src="img/tirador.webp" alt="" draggable="false"></div>
+    <input id="in-name" class="av-name flota" maxlength="14" placeholder="¿Cómo te llaman?" aria-label="Tu nombre" autocomplete="off">
+    <button class="av-go" id="b-confirm" aria-label="¡A jugar!"></button>
+  </div>
 </section>
 
 <!-- CREAR O UNIRSE -->
@@ -78,25 +82,20 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.17</p>
+    <p class="muted">Versión 1.18</p>
   </div>
 </section>
 
 <!-- CREAR -->
 <section id="s-create" class="screen crear">
-  <div class="cr-bg"></div>
   <div class="cr-frame">
-    <div class="cr-p"><div class="cr-i a">
       <h2 class="sr">Crea un alboroque</h2>
-      <input id="in-room" class="cr-name" maxlength="22" aria-label="Nombre del alboroque">
+      <input id="in-room" class="cr-name flota" maxlength="22" aria-label="Nombre del alboroque">
       <div class="cr-seg t" id="seg-target" role="group" aria-label="Puntos de ceporro pa' perder"><button data-v="5">5</button><button data-v="7">7</button><button data-v="10">10</button><button data-v="15">15</button></div>
       <div class="cr-seg s" id="seg-time" role="group" aria-label="Segundos pa' contestar"><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60</button></div>
-    </div></div>
-    <div class="cr-p"><div class="cr-i b">
       <button id="b-mix" class="cr-row"><span class="ck"></span><img class="ico" src="icons/salchicha.webp" alt=""><span class="tx">Mezcla de todo</span><small>todas al azar</small></button>
       <div id="cats"></div>
       <button class="cr-go" id="b-open" aria-label="¡Que empiece el alboroque!"></button>
-    </div></div>
   </div>
 </section>
 

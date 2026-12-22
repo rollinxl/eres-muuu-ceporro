@@ -19,4 +19,12 @@ const AVATARS = [
   { id: 'retestines',   n: 'Retestines',         img: 'avatars/retestines.webp' },
   { id: 'ganan',        n: 'El Gañán',           img: 'avatars/el-ganan.webp' },
   { id: 'manta',        n: 'El Manta',           img: 'avatars/el-manta.webp' },
+  { id: 'perro-muchacho', n: 'El Perro Muchacho', img: 'avatars/el-perro-muchacho.webp' },
+  { id: 'gracietas', n: 'El Gracietas', img: 'avatars/el-gracietas.webp' },
+  { id: 'florecilla', n: 'El Florecilla', img: 'avatars/el-florecilla.webp' },
+  { id: 'perretes', n: 'Perretes', img: 'avatars/perretes.webp' },
+  { id: 'cabecica-ajo', n: 'Cabecica de Ajo', img: 'avatars/cabecica-de-ajo.webp' },
+  { id: 'parrita', n: 'Parrita el Sacris', img: 'avatars/parrita-el-sacris.webp' },
+  { id: 'cabra', n: 'La Cabra', img: 'avatars/la-cabra.webp' },
+  { id: 'choto-gordo', n: 'La Choto Gordo', img: 'avatars/la-choto-gordo.webp' },
 ];

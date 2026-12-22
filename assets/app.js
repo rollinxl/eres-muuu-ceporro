@@ -414,6 +414,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   current = id;
   document.body.dataset.screen = id;
+  if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join') { Net.discover(); renderRooms([]); } else Net.stopDiscover();
 }
 function overlay(text, buttons) {
@@ -456,7 +457,24 @@ function renderAvatars() {
   $('#avatars').innerHTML = AVATARS.map(a => `<button class="avcard ${a.id === me.avatar ? 'sel' : ''}" data-a="${a.id}">
     <img src="${a.img}" alt=""><span class="avname">${esc(a.n)}</span><i class="check">✔</i></button>`).join('');
 }
-$('#avatars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; me.avatar = b.dataset.a; store.set('avatar', me.avatar); renderAvatars(); });
+$('#avatars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; me.avatar = b.dataset.a; store.set('avatar', me.avatar);
+  document.querySelectorAll('#avatars button').forEach(x => x.classList.toggle('sel', x === b)); });
+/* Tirador verde: acompaña a la lista y también se puede arrastrar */
+function syncThumb() {
+  const g = $('#avatars'), t = $('#av-track'), th = $('#av-thumb'), max = g.scrollHeight - g.clientHeight;
+  t.classList.toggle('hidden', max < 4);
+  th.style.top = (max > 0 ? g.scrollTop / max : 0) * (t.clientHeight - th.offsetHeight) + 'px';
+}
+$('#avatars').addEventListener('scroll', syncThumb, { passive: true });
+$('#av-track').addEventListener('pointerdown', e => {
+  const t = $('#av-track'), g = $('#avatars'), th = $('#av-thumb');
+  const go = ev => { const r = t.getBoundingClientRect(); g.scrollTop = (ev.clientY - r.top - th.offsetHeight / 2) / (r.height - th.offsetHeight) * (g.scrollHeight - g.clientHeight); };
+  t.setPointerCapture(e.pointerId); go(e); t.onpointermove = go;
+  t.onpointerup = t.onpointercancel = () => { t.onpointermove = null; };
+});
+$('#av-back').onclick = () => window.onBack();
+/* Al escribir, el campo sube arriba del todo para que el teclado no lo tape */
+document.querySelectorAll('.flota').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }));
 $('#in-name').value = me.name;
 $('#in-name').addEventListener('input', e => { me.name = e.target.value.trim(); store.set('name', me.name); });
 function needName() {
@@ -712,7 +730,7 @@ function backToConvite() {
 function setVh() {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // teclado abierto
   document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
-  fitNames();
+  fitNames(); syncThumb();
 }
 window.addEventListener('resize', setVh); setVh();
 document.addEventListener('focusout', () => setTimeout(setVh, 300));
