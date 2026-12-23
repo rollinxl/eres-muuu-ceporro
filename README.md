@@ -12,6 +12,8 @@ Ideado, producido y mezclado por **Mochilo**.
 4. Quien llega al límite de puntos es el Ceporro, y los demás tienen 60 segundos para reírse.
 
 ## Descarga
+**En el iPhone o en cualquier navegador** se juega por internet, sin instalar nada: https://ceporro.pcmelectronica2-0.workers.dev
+
 La APK de Android está en [Releases](../../releases). Hay que permitir «instalar aplicaciones desconocidas».
 
 ## Estructura
