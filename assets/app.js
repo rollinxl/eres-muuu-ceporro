@@ -462,12 +462,20 @@ $('#b-confirm').onclick = () => {
 function toMode() {
   const a = avatarById(me.avatar);
   $('#me-card').innerHTML = `${avHtml(me.avatar, 'me-av')}<div><b>${esc(me.name)}</b><small>${esc(a ? a.n : '')}</small></div>`;
-  renderRed(); show('mode');
+  renderRed(); show('mode'); fitFicha(); setTimeout(fitFicha, 120);
+}
+/* El nombre, en una sola línea: si es ancho se hace más pequeño */
+function fitFicha() {
+  const b = $('#me-card b'); if (!b) return;
+  b.style.fontSize = '';
+  const w = b.parentNode.clientWidth, r = document.createRange(); r.selectNodeContents(b);
+  const t = r.getBoundingClientRect().width;
+  if (w && t > w) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * w / t * 0.97 + 'px';
 }
 /* ----- wifi o internet ----- */
 function renderRed() {
-  $('#seg-red').classList.toggle('hidden', !ONLINE.url || ONLINE.page);
-  document.querySelectorAll('#seg-red button').forEach(b => b.classList.toggle('sel', (b.dataset.v === 'nube') === nube));
+  $('#s-mode').classList.toggle('sinred', !ONLINE.url || ONLINE.page);   // en la web solo se juega por internet
+  document.querySelectorAll('#seg-red button').forEach(b => { const s = (b.dataset.v === 'nube') === nube; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); });
   $('#red-nota').textContent = nube ? 'Cada uno en su casa: os juntáis con un código.' : 'Todos en la misma wifi, no hace falta internet.';
   $('#red-nota').classList.toggle('hidden', !ONLINE.url);
   $('#join-wifi').classList.toggle('hidden', nube); $('#join-nube').classList.toggle('hidden', !nube);
@@ -742,7 +750,7 @@ function backToConvite() {
 function setVh() {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // teclado abierto
   document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
-  fitNames(); syncThumb(); fitSala();
+  fitNames(); syncThumb(); fitSala(); fitFicha();
 }
 window.addEventListener('resize', setVh); setVh();
 document.addEventListener('focusout', () => setTimeout(setVh, 300));
