@@ -5,11 +5,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import org.json.JSONObject;
 
@@ -17,6 +20,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private Net net;
     private Updater updater;
+    // Modo dos pantallas: «arriba» enseña la pregunta y el marcador; «web», abajo, lleva el juego
+    private FrameLayout raiz;
+    private WebView arriba;
+    private boolean arribaLista, partido, medio;
+    private int pliegueArriba, pliegueAbajo, ancho, alto;
+    private String ultimo;
+    private final Pliegue pliegue = new Pliegue();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,7 +46,75 @@ public class MainActivity extends Activity {
         updater = new Updater(this);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("file:///android_asset/index.html");
-        setContentView(web);
+        raiz = new FrameLayout(this);
+        raiz.setBackgroundColor(0xFF2B1B0E);
+        raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(raiz);
+        raiz.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int w = r - l, h = b - t;
+            if (w == ancho && h <= alto && h > alto * 0.4 && web.hasFocus() && tecladoAbierto()) return;   // solo ha salido el teclado
+            if (w == ancho && h == alto) return;
+            ancho = w; alto = h;
+            raiz.post(this::pantallaCambia);
+        });
+        pliegue.empieza(this, (m, a, d) -> runOnUiThread(() -> { medio = m; pliegueArriba = a; pliegueAbajo = d; pantallaCambia(); }));
+    }
+
+    private boolean tecladoAbierto() {
+        android.graphics.Rect r = new android.graphics.Rect();
+        raiz.getWindowVisibleDisplayFrame(r);
+        return raiz.getRootView().getHeight() - r.bottom > raiz.getRootView().getHeight() * 0.15;
+    }
+
+    private int corteArriba() { return medio && pliegueArriba < alto ? pliegueArriba : alto / 2; }
+    private int corteAbajo() { return medio && pliegueArriba < alto ? pliegueAbajo : alto / 2; }
+
+    private String pantalla() {
+        float d = getResources().getDisplayMetrics().density;
+        try {
+            return new JSONObject().put("medio", medio).put("w", ancho / d).put("h", alto / d)
+                    .put("top", corteArriba() / d).put("bottom", corteAbajo() / d).toString();
+        } catch (Exception e) { return "null"; }
+    }
+
+    /** Ha girado, se ha plegado o desplegado: se recoloca y se avisa al juego, que decide si partir. */
+    private void pantallaCambia() {
+        if (web == null) return;
+        coloca();
+        try { emit(new JSONObject().put("type", "pantalla").put("p", new JSONObject(pantalla()))); } catch (Exception ignored) { }
+    }
+
+    private void partir(boolean si) {
+        if (web == null) return;
+        partido = si;
+        if (si && arriba == null) {
+            arriba = new WebView(this);
+            arriba.getSettings().setJavaScriptEnabled(true);
+            arriba.getSettings().setTextZoom(100);
+            arriba.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            arriba.setFocusable(false);
+            arriba.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView v, String url) { arribaLista = true; pinta(ultimo); }
+            });
+            raiz.addView(arriba, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+            arriba.loadUrl("file:///android_asset/arriba.html");
+        }
+        coloca();
+    }
+
+    private void coloca() {
+        FrameLayout.LayoutParams j = (FrameLayout.LayoutParams) web.getLayoutParams();
+        j.topMargin = partido ? corteAbajo() : 0;
+        web.setLayoutParams(j);
+        if (arriba == null) return;
+        arriba.setVisibility(partido ? View.VISIBLE : View.GONE);
+        arriba.getLayoutParams().height = corteArriba();
+        arriba.requestLayout();
+    }
+
+    private void pinta(String json) {
+        ultimo = json;
+        if (arriba != null && arribaLista && json != null) arriba.evaluateJavascript("pinta(JSON.parse(" + JSONObject.quote(json) + "))", null);
     }
 
     /** Envía un evento (JSON) a la parte web. Seguro desde cualquier hilo. */
@@ -61,6 +139,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         net.shutdown();
+        pliegue.acaba();
+        if (arriba != null) { arriba.destroy(); arriba = null; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -90,6 +170,9 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
             runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, "Mandar el convite")); } catch (Exception ignored) {} });
         }
+        @JavascriptInterface public String pantalla() { return MainActivity.this.pantalla(); }
+        @JavascriptInterface public void partir(boolean si) { runOnUiThread(() -> MainActivity.this.partir(si)); }
+        @JavascriptInterface public void arriba(String json) { runOnUiThread(() -> pinta(json)); }
         @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
     }
 }

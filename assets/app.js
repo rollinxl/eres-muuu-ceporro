@@ -16,7 +16,7 @@ function avHtml(id, cls = 'avi') {
   const a = avatarById(id);
   return a ? `<img class="${cls}" src="${a.img}" alt="${esc(a.n)}">` : `<span class="${cls} emo">${esc(id || '❔')}</span>`;
 }
-const prefs = Object.assign({ sound: true, vib: true }, store.get('prefs', {}));
+const prefs = Object.assign({ sound: true, vib: true, dos: 'auto' }, store.get('prefs', {}));
 
 const me = { name: store.get('name', ''), avatar: store.get('avatar', null), key: store.get('key', null) };
 if (!avatarById(me.avatar)) me.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
@@ -197,6 +197,7 @@ window.onNative = function (s) {
     case 'clientMsg': if (H) { try { H.onClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
     case 'clientLeave': if (H) H.leave(ev.cid); break;
     case 'rooms': renderRooms(ev.list || []); break;
+    case 'pantalla': DOS.pantalla(ev.p); break;
     case 'connected':
       lastConn = { ip: ev.ip, port: ev.port }; hideOverlay(); Net.stopDiscover();
       red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
@@ -486,6 +487,7 @@ function enlaceEnBarra(code) {
   if (!ONLINE.page) return;
   ONLINE.sala = code || null;
   try { history.replaceState(null, '', code ? '?sala=' + code : location.pathname); } catch (e) {}
+  DOS.sala(code);
 }
 function unirNube(code) { enlaceEnBarra(code); store.set('sala', code); overlay('Uniéndote al convite…', [['Déjalo', () => { hideOverlay(); Nube.disconnect(); }]]); Nube.connect(code); }
 let creando = false;
@@ -769,7 +771,8 @@ setInterval(() => {
   if (S.phase === 'answer') {
     const t = $('#t-answer'); t.textContent = left; t.classList.toggle('hurry', left <= 5);
     $('#t-wait').textContent = left ? `(${left} s)` : '';
-    if (left <= 5 && left > 0 && left !== lastBeep && current === 'answer') { lastBeep = left; beep(700 + (5 - left) * 120, 0.08); }
+    if (left <= 5 && left > 0 && left !== lastBeep && current === 'answer') { lastBeep = left; beep(700 + (5 - left) * 120, 0.08);
+      buzz([[90, 60, 90, 60, 160], [90, 60, 120], 110, 80, 60][left - 1]); }   // cada segundo aprieta más
     if (left === 0 && submittedRound !== S.round && current === 'answer') { buzz(300); submitAnswer(); }
   } else if (S.phase === 'vote') {
     $('#t-vote').textContent = left;
@@ -843,6 +846,72 @@ function fitSala() {
   if (!cabe(f)) { el.classList.add('dos'); el.style.fontSize = alto * 0.235 + 'px'; }
 }
 
+/* ===================== DOS PANTALLAS (plegables) =====================
+   Con el móvil a medio doblar, arriba van la pregunta, el reloj y el marcador (arriba.html) y abajo se juega.
+   En Android parte la pantalla la app; en la web, el marco dos.html, que lleva dentro el juego. */
+const DOS = (() => {
+  const A = window.Android && Android.partir ? window.Android : null;
+  const marco = !A && window.parent !== window;
+  const di = o => window.parent.postMessage(o, location.origin);
+  const LEMAS = { avatar: 'Elige quién eres y pon tu nombre', mode: 'Monta el alboroque o apúntate a uno', create: 'Pon el alboroque a tu gusto', join: 'Busca el convite y ¡pa\' dentro!',
+    settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha' };
+  let P = null, on = false, antes = '';
+  function toca() {
+    if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home') return false;
+    const alto = P.h - P.bottom;
+    if (alto < 250) return false;
+    // si la mitad de abajo es apaisada cabe todo; si es casi cuadrada, solo se parte durante la partida
+    return P.w > alto * 1.25 || ['answer', 'wait', 'vote', 'results', 'end'].includes(current);
+  }
+  const ficha = (p, i, x) => Object.assign({ n: p.name, a: (avatarById(p.avatar) || AVATARS[0]).img, i, yo: p.id === myPid, fuera: !p.connected }, x);
+  function estado() {
+    if (current === 'avatar' || current === 'mode') return { txt: LEMAS[current], solo: 1, gente: [ficha({ id: myPid, name: me.name || (avatarById(me.avatar) || {}).n || '', avatar: me.avatar, connected: true }, '')] };
+    if (!S || LEMAS[current]) return { logo: 1, txt: LEMAS[current] || '' };
+    if (current === 'lobby') return { grande: 1, txt: (nube && Nube.code) || S.room, medios: 1, gente: S.players.map(p => ficha(p, '')) };
+    if (S.phase === 'end') return current === 'premios' ? { logo: 1, txt: '¡Entrega de premios! 🏆' }
+      : { grande: 1, txt: '¡El Ceporro del Pueblo!', solo: (S.loser || []).length < 3, gente: (S.loser || []).map(id => ficha(playerById(id), '')) };
+    if (!S.question) return { logo: 1, txt: '' };
+    const c = CATS[S.question.c], k = S.phase === 'answer' ? 'answered' : S.phase === 'vote' ? 'voted' : '';
+    return { q: S.question.q, cat: c.ico + ' ' + c.n, col: c.col, t: k ? Math.max(0, Math.ceil((localDeadline - Date.now()) / 1000)) : null,
+      gente: [...S.players].sort((a, b) => b.score - a.score).map(p => ficha(p, p.score, { ok: !!(k && p[k]), mas: S.phase === 'results' && !!((S.result || {})[p.id] || {}).point })) };
+  }
+  function repasa() {
+    const si = toca();
+    if (si !== on) {
+      on = si; antes = '';
+      document.body.classList.toggle('dos', on);
+      if (A) A.partir(on); else if (marco) di({ dos: 'partir', si: on });
+    }
+    if (!on) return;
+    const e = estado(), j = JSON.stringify(e);
+    if (j === antes) return;
+    antes = j;
+    if (A) A.arriba(j); else di({ dos: 'pinta', e });
+  }
+  /* Fuera de la app, el modo necesita el marco: se cambia de página, y solo si no hay partida en marcha */
+  const doblado = () => !!(navigator.devicePosture && navigator.devicePosture.type === 'folded');
+  function alMarco() {
+    if (Net.native || marco || S || prefs.dos === 'no' || !(prefs.dos === 'si' || doblado())) return false;
+    location.replace('dos.html' + location.search); return true;
+  }
+  function pinta() {
+    document.querySelectorAll('#seg-dos button').forEach(b => b.classList.toggle('sel', b.dataset.v === prefs.dos));
+    $('#dos-nota').textContent = { auto: 'Al dejar el móvil a medio doblar, la pregunta se va arriba y juegas abajo.', si: 'La pantalla se parte siempre que quepa, aunque el móvil no se doble.', no: 'Siempre a pantalla completa.' }[prefs.dos];
+  }
+  $('#seg-dos').onclick = e => { const b = e.target.closest('button'); if (!b) return; prefs.dos = b.dataset.v; store.set('prefs', prefs); pinta(); if (!alMarco()) repasa(); };
+  return {
+    pantalla(p) { P = p; repasa(); },
+    sala(code) { if (marco) di({ dos: 'sala', code: code || '' }); },
+    empieza() {
+      pinta();
+      if (A) { try { P = JSON.parse(A.pantalla()); } catch (e) {} if (P && !P.w) P = null; }
+      else if (marco) { addEventListener('message', e => { if (e.source === window.parent && e.origin === location.origin && e.data && e.data.dos === 'pantalla') this.pantalla(e.data.p); }); di({ dos: 'hola' }); }
+      else if (!Net.native) { if (alMarco()) return; if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', alMarco); }
+      setInterval(repasa, 150);
+    },
+  };
+})();
+
 /* ===================== IPHONE: entrar desde Safari ===================== */
 if (Net.web) {
   // sin crear alboroques ni buscar: se entra directo al convite del móvil que sirve la página
@@ -866,3 +935,4 @@ if (Net.web || ONLINE.page) {
 document.addEventListener('pointerdown', () => {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
 }, { once: true, capture: true });
+DOS.empieza();

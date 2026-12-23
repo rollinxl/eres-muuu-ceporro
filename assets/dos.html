@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>¡Eres muuu Ceporro!</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#2B1B0E}iframe{position:absolute;left:0;width:100%;border:0}#arriba{top:0;visibility:hidden}</style>
+</head>
+<body>
+<!-- Modo dos pantallas en la web (iPhone y otros plegables): arriba la pregunta y el marcador, abajo el juego. En Android lo hace la app. -->
+<iframe id="arriba" src="arriba.html" title="Pregunta y marcador"></iframe>
+<iframe id="juego" title="Juego" allow="web-share; clipboard-write; vibrate"></iframe>
+<script>
+'use strict';
+const A = document.getElementById('arriba'), J = document.getElementById('juego');
+let partido = false, corte = null, ultimo = null;
+function mide() {
+  let seg = null;
+  try { seg = (window.viewport && window.viewport.segments) || (window.visualViewport && window.visualViewport.segments); } catch (e) {}
+  const w = innerWidth, h = innerHeight, dobl = !!(navigator.devicePosture && navigator.devicePosture.type === 'folded');
+  if (seg && seg.length === 2 && seg[1].top >= seg[0].bottom) corte = { medio: true, w, h, top: seg[0].bottom, bottom: seg[1].top };
+  else corte = { medio: dobl && !(seg && seg.length > 1), w, h, top: h / 2, bottom: h / 2 };
+  coloca();
+  if (J.contentWindow) J.contentWindow.postMessage({ dos: 'pantalla', p: corte }, location.origin);
+}
+function coloca() {
+  A.style.visibility = partido ? 'visible' : 'hidden';
+  A.style.height = Math.round(corte.top) + 'px';
+  J.style.top = (partido ? Math.round(corte.bottom) : 0) + 'px';
+  J.style.height = (partido ? corte.h - Math.round(corte.bottom) : corte.h) + 'px';
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data) return;
+  const d = e.data;
+  if (e.source === J.contentWindow) {
+    if (d.dos === 'hola') mide();
+    else if (d.dos === 'partir') { partido = !!d.si; coloca(); }
+    else if (d.dos === 'pinta') { ultimo = d.e; A.contentWindow.postMessage(ultimo, location.origin); }
+    else if (d.dos === 'sala') { try { history.replaceState(null, '', location.pathname + (d.code ? '?sala=' + encodeURIComponent(d.code) : '')); } catch (x) {} }
+  }
+});
+A.onload = () => { if (ultimo) A.contentWindow.postMessage(ultimo, location.origin); };
+addEventListener('resize', mide);
+if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', mide);
+mide();
+J.src = './' + location.search;
+</script>
+</body>
+</html>

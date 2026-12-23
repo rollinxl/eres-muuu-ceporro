@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pantalla de arriba</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9602a;color:#2B1B0E;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+#f{position:absolute;inset:0;--u:min(1vh,.56vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);padding:19vh 34vh 9vh 29vh}
+#f::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 18%,#fbe3ba 18% 93%,transparent 93%);border:0 solid;border-image:url(img/modo-h.webp) 0 252 0 215 fill/0 27.1vh 0 23.12vh stretch}
+#f>*{position:relative}
+/* mitad casi cuadrada (plegables tipo concha): pergamino con marco de madera, sin adornos a los lados */
+@media (max-aspect-ratio:17/10){
+  #f{--u:min(1vh,1vw);padding:7vw 7vw}
+  #f::before{border-image:none;border:calc(1vw + 8px) solid #a8541f;outline:3px solid #17100b;outline-offset:calc(-1vw - 10px);background:radial-gradient(#fef3dc 40%,#fbdcab)}
+}
+.no{display:none!important}
+#logo{height:calc(var(--u)*46);max-width:90%;object-fit:contain}
+#txt{font-size:calc(var(--u)*7);font-weight:800;text-align:center;line-height:1.15}
+#txt.g{font-size:calc(var(--u)*13);font-weight:900;color:#A3213A;letter-spacing:.02em}
+#preg{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;gap:calc(var(--u)*4)}
+#q{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2)}
+#cat{align-self:flex-start;white-space:nowrap;color:#fff;font-weight:900;font-size:calc(var(--u)*5);padding:.15em .8em;border:max(2px,calc(var(--u)*.6)) solid #17100b;border-radius:2em}
+#caja{flex:0 1 auto;min-height:0;font-weight:900;line-height:1.12;overflow-wrap:break-word}
+#t{flex:none;width:calc(var(--u)*25);height:calc(var(--u)*25);border-radius:50%;display:grid;place-items:center;background:#fdf3df;border:calc(var(--u)*1.5) solid #17100b;font-weight:900;font-size:calc(var(--u)*12)}
+#t.prisa{background:#A3213A;color:#fff;animation:p .5s infinite alternate}@keyframes p{to{transform:scale(1.1)}}
+#gente{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.6) calc(var(--u)*2.4);max-width:100%}
+.j{display:flex;flex-direction:column;align-items:center;width:calc(var(--u)*17);position:relative}
+.j img{width:calc(var(--u)*13);height:calc(var(--u)*13);object-fit:contain}
+.j b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--u)*3.6);line-height:1.2}
+.j i{position:absolute;right:0;top:0;min-width:1.6em;padding:0 .3em;text-align:center;font-style:normal;font-weight:900;font-size:calc(var(--u)*4);line-height:1.5;background:#2B1B0E;color:#FFF6E0;border-radius:1em}
+.j.ok i{background:#5E7F1E}.j.mas i{background:#A3213A}.j.mas img{animation:m .4s infinite alternate}@keyframes m{to{transform:rotate(8deg)}}
+.j.fuera{opacity:.4}.j.yo b{color:#A3213A}
+.muchos .j{width:calc(var(--u)*11.5)}.muchos .j img{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5)}.muchos .j b{font-size:calc(var(--u)*3)}.muchos .j i{font-size:calc(var(--u)*3.2)}
+.medios .j{width:calc(var(--u)*24)}.medios .j img{width:calc(var(--u)*22);height:calc(var(--u)*22)}.medios .j b{font-size:calc(var(--u)*4.6)}
+.solo .j{width:calc(var(--u)*40)}.solo .j img{width:calc(var(--u)*38);height:calc(var(--u)*38)}.solo .j b{font-size:calc(var(--u)*8)}.solo .j i{display:none}
+</style>
+</head>
+<body>
+<div id="f">
+  <img id="logo" src="img/logo.webp" alt="¡Eres muuu Ceporro!">
+  <div id="txt"></div>
+  <div id="preg" class="no"><div id="q"><span id="cat"></span><div id="caja"></div></div><div id="t"></div></div>
+  <div id="gente"></div>
+</div>
+<script>
+'use strict';
+/* Pantalla de arriba del modo dos pantallas: solo pinta lo que le manda el juego (DOS en app.js). */
+const $ = s => document.getElementById(s);
+let E = null;
+function pinta(e) {
+  E = e;
+  $('logo').classList.toggle('no', !e.logo);
+  $('txt').classList.toggle('no', !e.txt); $('txt').classList.toggle('g', !!e.grande); $('txt').textContent = e.txt || '';
+  $('preg').classList.toggle('no', !e.q);
+  if (e.q) {
+    $('cat').textContent = e.cat; $('cat').style.background = e.col; $('caja').textContent = e.q;
+    $('t').classList.toggle('no', e.t == null); $('t').textContent = e.t == null ? '' : e.t; $('t').classList.toggle('prisa', e.t != null && e.t <= 5);
+  }
+  const g = $('gente'), l = e.gente || [];
+  g.className = (e.solo ? 'solo' : e.medios && l.length < 7 ? 'medios' : l.length > 6 ? 'muchos' : '') + (l.length ? '' : ' no');
+  const firma = JSON.stringify([l, e.solo]);
+  if (g.dataset.f !== firma) {
+    g.dataset.f = firma; g.textContent = '';
+    l.forEach(p => {
+      const d = document.createElement('div'), n = document.createElement('b');
+      d.className = 'j' + (p.ok ? ' ok' : '') + (p.mas ? ' mas' : '') + (p.fuera ? ' fuera' : '') + (p.yo ? ' yo' : '');
+      const m = document.createElement('img'); m.src = p.a; m.alt = ''; d.appendChild(m);
+      n.textContent = p.n; d.appendChild(n);
+      if (p.i !== '') { const i = document.createElement('i'); i.textContent = p.i; d.appendChild(i); }
+      g.appendChild(d);
+    });
+  }
+  ajusta();
+}
+/* La pregunta, tan grande como quepa */
+function ajusta() {
+  if (!E || !E.q) return;
+  const c = $('caja'), q = $('q'), libre = () => q.clientHeight - $('cat').offsetHeight - 8;
+  let f = Math.min(innerHeight * .13, innerWidth * .09);
+  c.style.fontSize = f + 'px';
+  while (f > 12 && (c.scrollHeight > libre() || c.scrollWidth > c.clientWidth + 1)) { f *= .93; c.style.fontSize = f + 'px'; }
+}
+addEventListener('resize', ajusta);
+if (window.parent !== window) addEventListener('message', e => { if (e.origin === location.origin && e.source === window.parent && e.data) pinta(e.data); });
+</script>
+</body>
+</html>

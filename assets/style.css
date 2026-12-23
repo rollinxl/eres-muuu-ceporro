@@ -688,3 +688,10 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
   .modo.sinred .mo-logo{grid-area:1/1/5/2;height:calc(var(--u)*44)}
   .modo.sinred .mo-nota{grid-area:3/2/5/3;font-size:calc(var(--u)*4)}
 }
+
+/* ===== v1.22 · dos pantallas: lo que ya se ve arriba se quita de abajo ===== */
+.dos .qbar,.dos #vote-q,.dos #res-q,.dos #wait-q,.dos #t-vote,.dos #t-wait,.dos .solo-uno,.dos #end-loser,.dos .drum{display:none!important}
+.dos #s-answer.on{display:flex}
+.dos .endtitle{font-size:clamp(24px,9vh,44px)}
+#seg-dos button{padding:10px 4px;font-size:15px}
+.btns.sticky .wait{background:var(--cream);border:2px solid var(--ink);border-radius:14px;padding:6px 14px;margin:0 auto;width:fit-content}

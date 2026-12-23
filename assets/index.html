@@ -63,6 +63,11 @@
     <label class="toggle"><span>🔊 Sonido</span><input type="checkbox" id="pref-sound"></label>
     <label class="toggle"><span>📳 Vibración</span><input type="checkbox" id="pref-vib"></label>
   </div>
+  <div class="card" id="dos-card">
+    <label>📖 Dos pantallas <small class="muted">(plegables)</small></label>
+    <div class="seg" id="seg-dos" role="group" aria-label="Dos pantallas"><button data-v="auto">Al doblarlo</button><button data-v="si">Siempre</button><button data-v="no">Nunca</button></div>
+    <p class="muted" id="dos-nota"></p>
+  </div>
   <div class="card">
     <label>Borrar el ranking de este móvil</label>
     <button id="b-reset-rank">🗑 Borrar ranking</button>
@@ -89,7 +94,7 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.21</p>
+    <p class="muted">Versión 1.22</p>
   </div>
 </section>
 
@@ -181,11 +186,11 @@
 
 <!-- RESULTADOS -->
 <section id="s-results" class="screen">
-  <h2>Así ha quedao</h2>
+  <h2 class="solo-uno">Así ha quedao</h2>
   <div class="card qmini" id="res-q"></div>
   <div id="res-grid" class="grid"></div>
-  <h3>Puntos de ceporro 🐴</h3>
-  <div class="card"><div id="res-score" class="plist score"></div></div>
+  <h3 class="solo-uno">Puntos de ceporro 🐴</h3>
+  <div class="card solo-uno"><div id="res-score" class="plist score"></div></div>
   <div class="btns sticky">
     <button class="big host-only" id="b-next">Siguiente pregunta</button>
     <p class="guest-only center wait">El anfitrión pasa a la siguiente…</p>
