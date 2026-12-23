@@ -27,4 +27,7 @@ const AVATARS = [
   { id: 'parrita', n: 'Parrita el Sacris', img: 'avatars/parrita-el-sacris.webp' },
   { id: 'cabra', n: 'La Cabra', img: 'avatars/la-cabra.webp' },
   { id: 'choto-gordo', n: 'La Choto Gordo', img: 'avatars/la-choto-gordo.webp' },
+  { id: 'alcalde',      n: 'El Alcalde',         img: 'avatars/el-alcalde.webp' },
+  { id: 'juan',         n: 'El Juan',            img: 'avatars/el-juan.webp' },
+  { id: 'bocaseca-man', n: 'Bocaseca Man',       img: 'avatars/bocaseca-man.webp' },
 ];

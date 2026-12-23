@@ -295,13 +295,15 @@ function render(changed) {
     case 'lobby': {
       show('lobby');
       $('#lobby-room').textContent = S.room;
-      $('#lobby-ip').textContent = nube ? 'Alboroque por internet' : H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Dentro del convite';
       renderInvite();
-      $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('');
+      const dentro = S.players.filter(p => p.connected).length;
+      $('#lobby-n').textContent = S.players.length;
+      $('#lobby-players').classList.toggle('dos', S.players.length > 3);
+      $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('') + (dentro < 3 ? '<p class="sala-faltan">Mejor con 3 o más. ¡Que venga gente!</p>' : '');
       const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => CATS[c].ico + ' ' + CATS[c].n).join(', ');
-      $('#lobby-cfg').textContent = `Pierde quien llegue a ${S.settings.target} puntos · ${S.settings.time} s por pregunta · ${catTxt}`;
-      $('#b-start').disabled = S.players.filter(p => p.connected).length < 2;
-      $('#b-start').textContent = S.players.length < 3 ? '¡Empezar! (mejor con 3 o más)' : '¡Empezar!';
+      $('#lobby-cfg').innerHTML = `<span>🐴 Pierde quien llegue a <b>${S.settings.target}</b> puntos</span><span>⏱️ <b>${S.settings.time} s</b> por pregunta</span><span>${esc(catTxt)}</span>`;
+      $('#b-start').disabled = dentro < 2;
+      fitSala(); setTimeout(fitSala, 120);   // otra vez cuando la letra ya está asentada
       break;
     }
     case 'answer': {
@@ -740,7 +742,7 @@ function backToConvite() {
 function setVh() {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // teclado abierto
   document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
-  fitNames(); syncThumb();
+  fitNames(); syncThumb(); fitSala();
 }
 window.addEventListener('resize', setVh); setVh();
 document.addEventListener('focusout', () => setTimeout(setVh, 300));
@@ -807,20 +809,30 @@ function inviteUrls() {
   return ips.sort((a, b) => score(a) - score(b)).map(ip => 'http://' + ip + ':' + H.webPort + '/');
 }
 let inviteShown = '';
+/* Panel de la izquierda: cómo se entra. Con QR si lo hay; si no, se dice dónde estamos. */
 function renderInvite() {
-  const box = $('#lobby-qr'), urls = nube ? [Nube.enlace()] : inviteUrls();
+  const urls = nube ? [Nube.enlace()] : inviteUrls(), hay = urls.length > 0;
+  $('#qr-img').classList.toggle('hidden', !hay);
   $('#b-share').classList.toggle('hidden', !nube);
-  box.classList.toggle('nube', nube);
-  $('#qr-title').textContent = nube ? Nube.code : '¿Hay iPhones en el convite?';
+  $('#qr-title').textContent = nube ? Nube.code : hay ? '¿Hay iPhones en el convite?' : H ? '¡Alboroque montao!' : '¡Ya estás dentro!';
   $('#qr-title').classList.toggle('codigo', nube);
-  $('#qr-desc').textContent = nube ? 'Este es el código. Mándalo, o que apunten la cámara aquí: se juega desde el navegador, sin instalar nada.'
-    : 'Que apunten la cámara a este código (misma wifi) y se abre el juego en Safari.';
-  if (!urls.length) { box.classList.add('hidden'); inviteShown = ''; return; }
-  box.classList.remove('hidden');
-  if (inviteShown === urls.join()) return;
-  inviteShown = urls.join();
-  $('#qr-img').innerHTML = QR.svg(urls[0]);
-  $('#qr-url').textContent = urls.join('  ·  ');
+  $('#qr-desc').textContent = nube ? 'Este es el código. Mándalo, o que apunten la cámara aquí: se juega sin instalar nada.'
+    : hay ? 'Que apunten la cámara aquí (misma wifi) y se abre el juego en Safari. Los Android lo ven en «Únete al convite».'
+    : H ? 'Los demás lo verán en «Únete al convite» si están en la misma wifi.' + (S.ips ? ' Tu IP: ' + S.ips : '')
+    : 'Vete calentando el dedo, que hay que dibujar. Y acuérdate: se salva quien piensa como la mayoría.';
+  $('#qr-url').textContent = nube ? urls[0].replace('https://', '') : urls.join('  ·  ');
+  if (inviteShown !== urls.join()) { inviteShown = urls.join(); $('#qr-img').innerHTML = hay ? QR.svg(urls[0]) : ''; }
+}
+/* El nombre del alboroque, tan grande como quepa en el letrero; si es largo, en dos líneas */
+function fitSala() {
+  const el = $('#lobby-room'), w = el.clientWidth, alto = el.parentNode.clientHeight;
+  if (!w) return;
+  const r = document.createRange(); r.selectNodeContents(el);
+  const cabe = f => { el.style.fontSize = f + 'px'; return r.getBoundingClientRect().width <= w; };
+  let f = alto * 0.36;
+  el.classList.remove('dos');
+  while (f > alto * 0.27 && !cabe(f)) f -= 1;
+  if (!cabe(f)) { el.classList.add('dos'); el.style.fontSize = alto * 0.235 + 'px'; }
 }
 
 /* ===================== IPHONE: entrar desde Safari ===================== */

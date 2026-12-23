@@ -84,7 +84,7 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.19</p>
+    <p class="muted">Versión 1.20</p>
   </div>
 </section>
 
@@ -124,19 +124,21 @@
 </section>
 
 <!-- SALA DE ESPERA -->
-<section id="s-lobby" class="screen">
-  <h2 id="lobby-room">Alboroque</h2>
-  <p class="muted center" id="lobby-ip"></p>
-  <div class="card qr-card hidden" id="lobby-qr">
+<section id="s-lobby" class="screen sala">
+  <div class="sala-letrero"><i class="soga"></i><i class="soga"></i><h2 id="lobby-room">Alboroque</h2></div>
+  <div class="sala-panel hoja" id="lobby-qr">
     <div id="qr-img" class="qr-img"></div>
     <div class="qr-txt"><b id="qr-title"></b><span id="qr-desc"></span><small id="qr-url"></small><button id="b-share" class="hidden">Mandar el enlace 📲</button></div>
   </div>
-  <div class="card"><div id="lobby-players" class="plist"></div></div>
-  <p class="muted center" id="lobby-cfg"></p>
-  <div class="btns">
-    <button class="big host-only" id="b-start">¡Empezar!</button>
-    <p class="guest-only center wait">Esperando a que el anfitrión empiece… <img class="bota" src="icons/bota.webp" alt=""></p>
-    <button class="link" id="b-leave">Salir</button>
+  <div class="sala-panel jug">
+    <h3><img src="img/sala-jugadores.webp" alt="Jugadores"><b id="lobby-n"></b></h3>
+    <div id="lobby-players" class="plist"></div>
+  </div>
+  <p class="sala-cfg" id="lobby-cfg"></p>
+  <div class="sala-btns">
+    <button class="sala-img host-only" id="b-start"><img src="img/sala-empezar.webp" alt="¡Empezar!"></button>
+    <p class="guest-only sala-espera">Esperando a que el anfitrión empiece… <img class="bota" src="icons/bota.webp" alt=""></p>
+    <button class="sala-img" id="b-leave"><img src="img/sala-salir.webp" alt="Salir"></button>
   </div>
 </section>
 

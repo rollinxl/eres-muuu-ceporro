@@ -405,8 +405,6 @@ button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
 @media (orientation: landscape){ button.modebtn .ico{width:52px;height:52px} }
 
 /* ============ v1.12 · modo mixto: iPhone por Safari ============ */
-.qr-card{display:flex;align-items:center;gap:14px}
-.qr-card.hidden{display:none}
 .qr-img{flex:0 0 auto;width:148px;height:148px;background:#fff;border-radius:10px;overflow:hidden;border:3px solid var(--ink)}
 .qr-img svg{display:block;width:100%;height:100%}
 .qr-txt{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}
@@ -588,12 +586,63 @@ input.codigo{text-transform:uppercase;font-weight:900;font-size:24px;letter-spac
 .reac-vuela b{font-size:46px;line-height:1.1} .reac-vuela span{background:var(--ink);color:var(--cream);font-size:12px;font-weight:800;border-radius:9px;padding:2px 8px}
 @keyframes reacv{0%{transform:translateY(30px) scale(.4);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-45vh) rotate(8deg);opacity:0}}
 #join-nube .card{margin-bottom:12px}
-@media (orientation: portrait){
-  .qr-card.nube{flex-direction:column;text-align:center} .qr-card.nube #b-share{align-self:center}
-}
 @media (orientation: landscape) and (max-height: 520px){
   #s-mode .title-sm{height:52px;width:auto}
   #s-mode .me-card{padding:4px 12px} #s-mode .me-card .me-av{width:64px} #s-mode .me-card b{font-size:20px}
   .seg.red{margin:8px 0 0} .seg.red button{padding:8px 4px}
   #red-nota{margin:4px 0 0} #s-mode .btns{margin-top:6px}
 }
+
+/* ============ v1.20 · sala de espera en la cocina ============
+   El fondo llena la pantalla y las piezas (letrero, paneles y botones) van sueltas encima,
+   así que vale para cualquier proporción, de móvil estrecho a tableta. */
+.screen.sala{background:#8a3a1c url(img/sala-v.webp) center/cover;padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:8px;overflow:hidden;
+  align-items:center;height:calc(var(--vh,1vh)*100);bottom:auto}
+.sala-letrero{position:relative;flex:0 0 auto;margin-top:18px;height:min(calc(var(--vh,1vh)*12),26vw);aspect-ratio:621/183;background:url(img/sala-letrero-v.webp) center/100% 100%;display:flex;align-items:center;justify-content:center}
+.sala-letrero h2{flex:0 0 62%;min-width:0;margin-top:2%;white-space:nowrap;overflow:hidden;text-align:center;line-height:1.25;text-shadow:none}
+.sala-letrero h2.dos{white-space:normal;line-height:1.08;overflow-wrap:anywhere}
+.soga{position:absolute;bottom:86%;left:17.7%;width:2.6%;min-width:7px;height:40vh;transform:translateX(-50%);border:solid var(--ink);border-width:0 2px;background:repeating-linear-gradient(-35deg,#E9B53C 0 4px,#8a5a14 4px 5.5px)}
+.soga+.soga{left:81.8%}
+.sala-panel{position:relative;width:100%;max-width:560px;background:rgba(255,238,200,.95);border:4px solid var(--ink);border-radius:20px;box-shadow:inset 0 0 0 2px #E9C67B,0 4px 0 rgba(43,27,14,.45);min-height:0}
+.sala-panel.hoja{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px}
+.sala-panel.hoja::before,.sala-panel.hoja::after{content:'';position:absolute;width:30px;height:30px;background:url(img/sala-hoja.webp) center/contain no-repeat;pointer-events:none}
+.sala-panel.hoja::before{left:3px;top:3px} .sala-panel.hoja::after{right:3px;bottom:3px;transform:rotate(180deg)}
+.sala .qr-img{width:min(116px,30vw);height:min(116px,30vw)} .sala .qr-img.hidden{display:none}
+.sala .qr-txt{position:relative;z-index:1;flex:1;gap:5px;font-size:13.5px;line-height:1.25} .sala .qr-txt b{font-size:18px;line-height:1.1}
+.sala #qr-title.codigo{font-size:clamp(20px,6.6vw,30px);letter-spacing:1px}
+.sala .qr-txt small{font-size:11px} .sala #b-share{font-size:14px;padding:7px 12px;margin-top:2px}
+.sala-panel.jug{flex:1 1 0;display:flex;flex-direction:column;padding:8px}
+.sala-panel.jug h3{flex:0 0 auto;margin:0 0 6px;display:flex;justify-content:center;align-items:center;gap:8px}
+.sala-panel.jug h3 img{height:26px;max-width:75%;object-fit:contain}
+.sala-panel.jug h3 b{min-width:26px;padding:1px 7px;border-radius:13px;background:var(--wine);color:var(--cream);font-size:15px;line-height:22px;text-align:center}
+.sala .plist{flex:1;min-height:0;overflow-y:auto;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;background:rgba(255,248,226,.7);display:grid;gap:6px 10px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.sala .plist.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sala .p{font-size:16px;gap:7px;min-width:0} .sala .p .av{width:40px;height:40px;flex:0 0 auto}
+.sala-faltan{grid-column:1/-1;margin:2px 0;text-align:center;font-weight:700;font-size:13px;color:var(--muted)}
+.sala-cfg{flex:0 0 auto;width:100%;max-width:560px;margin:0;padding:7px 14px;background:#FFEEC8;border:4px solid var(--ink);border-radius:16px;box-shadow:inset 0 0 0 2px #A9B04A;display:flex;flex-wrap:wrap;justify-content:center;gap:1px 14px;font-weight:700;font-size:13.5px;text-align:center}
+.sala-btns{flex:0 0 auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+button.sala-img{padding:0;border:0;background:none;box-shadow:none;line-height:0;width:auto}
+button.sala-img img{display:block;height:min(calc(var(--vh,1vh)*9.5),20vw);width:auto} button.sala-img#b-leave img{height:min(calc(var(--vh,1vh)*5.6),44px)}
+button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:disabled{opacity:1;filter:grayscale(.85) brightness(.85)}
+.sala-espera{margin:0;padding:10px 18px;background:#FFEEC8;border:4px solid var(--ink);border-radius:16px;font-weight:800;font-size:15px;text-align:center}
+@media (orientation: landscape){
+  .screen.sala.on{display:grid;background-image:url(img/sala-h.webp);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px clamp(12px,14vw,240px);justify-items:center;padding-left:max(3vw,env(safe-area-inset-left));padding-right:max(3vw,env(safe-area-inset-right))}
+  .sala-letrero{grid-column:1/-1;margin-top:10px;height:min(calc(var(--vh,1vh)*16),130px);aspect-ratio:668/157;background-image:url(img/sala-letrero-h.webp)}
+  .soga{left:18.7%} .soga+.soga{left:81.1%}
+  .sala-panel{max-width:640px;height:100%;max-height:460px;align-self:center}
+  .sala-panel.hoja{padding:8px 14px}
+  .sala-panel.hoja::before,.sala-panel.hoja::after{width:24px;height:24px}
+  .sala .qr-img{width:min(118px,13vw);height:min(118px,13vw)}
+  .sala #qr-title.codigo{font-size:clamp(18px,2.7vw,34px)}
+  .sala .qr-txt{font-size:clamp(12px,1.6vw,17px)} .sala .qr-txt b{font-size:clamp(15px,2vw,22px)}
+  .sala-panel.jug h3{margin-bottom:4px} .sala-panel.jug h3 img{height:22px}
+  .sala .p .av{width:32px;height:32px} .sala .p{font-size:15px}
+  .sala-cfg{grid-column:1/-1;width:auto;max-width:100%;padding:4px 18px}
+  .sala-btns{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px}
+  button.sala-img img{height:min(calc(var(--vh,1vh)*14),96px)} button.sala-img#b-leave img{height:min(calc(var(--vh,1vh)*10),66px)}
+}
+@media (min-width: 700px) and (min-height: 600px){
+  .sala .p{font-size:20px} .sala .p .av{width:52px;height:52px} .sala .qr-img{width:170px;height:170px} .sala .qr-txt{font-size:17px} .sala-cfg{font-size:17px} .sala-panel.jug h3 img{height:34px}
+  .sala-panel{max-width:680px}
+}
+.avsel input.av-name::placeholder{font-size:.68em;letter-spacing:0}
