@@ -100,7 +100,7 @@ button.link{background:none;border:none;box-shadow:none;text-decoration:underlin
 .hint{margin:0;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ans{position:relative;background:#fff;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
-.ans img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#fff}
+.ans>img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#fff}
 .ans .blank{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-weight:800;color:var(--muted);padding:6px}
 .ans .who{display:flex;align-items:center;gap:4px;padding:4px 6px;font-weight:800;font-size:14px;background:var(--cream);border-top:2px solid var(--ink)}
 .ans .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -291,7 +291,7 @@ button.cta.small{font-size:30px;max-width:300px;align-self:center}
   #s-answer .tools{grid-column:2;grid-row:2;padding:6px 10px}
   /* votar y resultados: más columnas */
   .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-  .ans img,.ans .blank{aspect-ratio:16/9}
+  .ans>img,.ans .blank{aspect-ratio:16/9}
   /* final */
   .loser .big-av{width:110px;height:110px}
   .endtitle{font-size:34px}
@@ -413,7 +413,7 @@ button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
 .qr-txt small{font-size:12px;color:var(--ink);opacity:.75;word-break:break-all}
 .web-back{display:none;position:fixed;z-index:30;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));
   width:48px;height:44px;padding:0;font-size:22px;background:#F7C55A;border-radius:12px}
-body.web[data-screen="settings"] .web-back,
+body.web[data-screen="settings"] .web-back,body.web[data-screen="mode"] .web-back,body.web[data-screen="join"] .web-back,body.web[data-screen="create"] .web-back,
 body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back{display:block}
 /* Safari: sin rebote ni zoom al tocar */
 body.web{overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -572,3 +572,28 @@ img.bota{height:1.9em;vertical-align:middle;margin-left:4px}
 }
 /* Campo de texto flotando mientras se escribe */
 .screen input.flota:focus{position:fixed;left:8%;right:auto;top:10px;bottom:auto;width:84%;height:56px;z-index:40;font-size:22px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 0 0 200vmax rgba(20,10,4,.6)}
+
+/* ============ v1.19 · por internet ============ */
+.seg.red{margin:14px 0 4px} .seg.red button{padding:12px 4px;font-size:16px}
+.seg.hidden{display:none}
+input.codigo{text-transform:uppercase;font-weight:900;font-size:24px;letter-spacing:2px;text-align:center}
+#qr-title.codigo{font-size:30px;letter-spacing:2px;line-height:1.1;color:var(--wine);white-space:nowrap}
+#b-share{align-self:flex-start;margin-top:4px;padding:8px 14px}
+#b-share.hidden{display:none}
+.reac{display:none;position:fixed;z-index:25;right:max(6px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;gap:6px}
+.reac-on .reac{display:flex}
+.reac button{width:42px;height:42px;padding:0;border-radius:50%;font-size:22px;line-height:1;border-width:2px;box-shadow:0 2px 0 var(--ink);background:var(--cream)}
+.reac-on #s-wait,.reac-on #s-results,.reac-on #s-end{padding-right:58px}
+.reac-vuela{position:fixed;z-index:26;bottom:12%;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:reacv 2.5s ease-out forwards}
+.reac-vuela b{font-size:46px;line-height:1.1} .reac-vuela span{background:var(--ink);color:var(--cream);font-size:12px;font-weight:800;border-radius:9px;padding:2px 8px}
+@keyframes reacv{0%{transform:translateY(30px) scale(.4);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-45vh) rotate(8deg);opacity:0}}
+#join-nube .card{margin-bottom:12px}
+@media (orientation: portrait){
+  .qr-card.nube{flex-direction:column;text-align:center} .qr-card.nube #b-share{align-self:center}
+}
+@media (orientation: landscape) and (max-height: 520px){
+  #s-mode .title-sm{height:52px;width:auto}
+  #s-mode .me-card{padding:4px 12px} #s-mode .me-card .me-av{width:64px} #s-mode .me-card b{font-size:20px}
+  .seg.red{margin:8px 0 0} .seg.red button{padding:8px 4px}
+  #red-nota{margin:4px 0 0} #s-mode .btns{margin-top:6px}
+}

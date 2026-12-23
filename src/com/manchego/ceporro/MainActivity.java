@@ -84,6 +84,12 @@ public class MainActivity extends Activity {
             if (url == null || !url.startsWith("https://github.com/" + Updater.REPO)) return; // solo nuestro repositorio
             runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
         }
+        /** Compartir el enlace del alboroque por WhatsApp o lo que haya. */
+        @JavascriptInterface public void share(String text) {
+            if (text == null || text.length() > 500) return;
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, "Mandar el convite")); } catch (Exception ignored) {} });
+        }
         @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
     }
 }

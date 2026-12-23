@@ -43,6 +43,8 @@
 <section id="s-mode" class="screen paper">
   <div class="topbar"><img class="title-sm" src="img/logo.webp" alt=""></div>
   <div class="me-card" id="me-card"></div>
+  <div class="seg red hidden" id="seg-red" role="group" aria-label="Cómo jugáis"><button data-v="wifi">🏠 Misma wifi</button><button data-v="nube">🌍 Por internet</button></div>
+  <p class="muted center hidden" id="red-nota"></p>
   <div class="btns">
     <button class="big modebtn" id="b-create"><img class="ico" src="icons/bombo.webp" alt=""><span>Crea un alboroque</span></button>
     <button class="big alt modebtn" id="b-join"><img class="ico" src="icons/botijo.webp" alt=""><span>Únete al convite</span></button>
@@ -82,7 +84,7 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.18</p>
+    <p class="muted">Versión 1.19</p>
   </div>
 </section>
 
@@ -102,6 +104,14 @@
 <!-- UNIRSE -->
 <section id="s-join" class="screen">
   <h2><img class="ico-h" src="icons/botijo.webp" alt="">Únete al convite</h2>
+  <div id="join-nube" class="hidden">
+    <div class="card">
+      <label for="in-code">Código del alboroque</label>
+      <div class="row"><input id="in-code" class="codigo" maxlength="14" placeholder="AJO-472" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="b-code">Entrar</button></div>
+    </div>
+    <p class="muted center">Te lo pasa quien haya montado el alboroque.</p>
+  </div>
+  <div id="join-wifi">
   <p class="muted center">Alboroques montaos en esta wifi:</p>
   <div class="card">
     <div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… 📡</p></div>
@@ -109,6 +119,7 @@
   <div class="card">
     <label>¿No sale? Escribe la IP del anfitrión</label>
     <div class="row"><input id="in-ip" placeholder="192.168.1.23" inputmode="decimal"><button id="b-ip">Entrar</button></div>
+  </div>
   </div>
 </section>
 
@@ -118,7 +129,7 @@
   <p class="muted center" id="lobby-ip"></p>
   <div class="card qr-card hidden" id="lobby-qr">
     <div id="qr-img" class="qr-img"></div>
-    <div class="qr-txt"><b>¿Hay iPhones en el convite?</b><span>Que apunten la cámara a este código (misma wifi) y se abre el juego en Safari.</span><small id="qr-url"></small></div>
+    <div class="qr-txt"><b id="qr-title"></b><span id="qr-desc"></span><small id="qr-url"></small><button id="b-share" class="hidden">Mandar el enlace 📲</button></div>
   </div>
   <div class="card"><div id="lobby-players" class="plist"></div></div>
   <p class="muted center" id="lobby-cfg"></p>
@@ -210,7 +221,7 @@
     <div class="card rules">
       <p class="golden">🎯 Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
       <ol>
-        <li><b>Monta el alboroque.</b> Un móvil crea el alboroque y los demás se unen al convite. Todos en la misma wifi, o en el punto de acceso del móvil que monta el alboroque. <b>Los iPhone</b> no necesitan instalar nada: escanean con la cámara el código QR que sale en la espera y juegan desde Safari.</li>
+        <li><b>Monta el alboroque.</b> Un móvil crea el alboroque y los demás se unen al convite. Podéis jugar <b>en la misma wifi</b> (o en el punto de acceso del móvil que monta el alboroque) o <b>por internet</b>, cada uno en su casa, con el código o el enlace que os pase quien lo monte. <b>Los iPhone</b> no necesitan instalar nada: escanean con la cámara el código QR que sale en la espera y juegan desde Safari.</li>
         <li><b>Sale una pregunta</b> en todos los móviles a la vez.</li>
         <li><b>Escribe con el dedo</b> lo que crees que va a contestar la mayoría. Tienes 30 segundos (se puede cambiar).</li>
         <li><b>Se enseñan todas las respuestas</b> y cada uno marca las que <b>no coinciden con la mayoría</b>.</li>
@@ -231,11 +242,14 @@
 
 <button id="web-back" class="web-back" aria-label="Atrás">⬅</button>
 <div id="overlay" class="overlay hidden"><div class="card"><p id="ov-text"></p><div class="btns" id="ov-btns"></div></div></div>
+<div id="reac" class="reac"></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="avatars/avatars.js"></script>
 <script src="questions.js"></script>
 <script src="qr.js"></script>
+<script src="arbitro.js"></script>
+<script src="online.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -954,3 +954,4 @@ cua: [
 
 const QUESTIONS = [];
 for (const c in Q) for (const q of Q[c]) QUESTIONS.push({ c, q });
+globalThis.CEPO = { CATS, QUESTIONS };   // para el árbitro (aquí y en el servidor)

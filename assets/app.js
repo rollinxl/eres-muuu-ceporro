@@ -1,7 +1,7 @@
 'use strict';
 /* ¡ERES MU CEPOOORRO! — lógica del juego.
- * El móvil que crea la sala es el árbitro (estado "H"); el resto son clientes.
- * El anfitrión también juega: sus acciones se procesan en local.
+ * Modo wifi: el móvil que crea la sala lleva el árbitro (H, de arbitro.js) y también juega; el resto son clientes.
+ * Modo internet: el árbitro está en el servidor (online/worker.js) y todos los móviles son clientes.
  */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,7 +17,6 @@ function avHtml(id, cls = 'avi') {
   return a ? `<img class="${cls}" src="${a.img}" alt="${esc(a.n)}">` : `<span class="${cls} emo">${esc(id || '❔')}</span>`;
 }
 const prefs = Object.assign({ sound: true, vib: true }, store.get('prefs', {}));
-const VOTE_TIME = 40;
 
 const me = { name: store.get('name', ''), avatar: store.get('avatar', null), key: store.get('key', null) };
 if (!avatarById(me.avatar)) me.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
@@ -96,11 +95,71 @@ const Net = (function () {
 })();
 
 // En el navegador varias pestañas comparten localStorage: cada pestaña es un jugador distinto.
-if (!Net.native && !Net.web) me.key += '-' + rnd();
-if (Net.web) document.body.classList.add('web');
+if (!Net.native && !Net.web && !ONLINE.page) me.key += '-' + rnd();
+if (Net.web || ONLINE.page) document.body.classList.add('web');
+
+/* ----- por internet: el mismo idioma que Net, pero contra el servidor ----- */
+const Nube = (function () {
+  let ws = null, code = '', visto = 0, latido = null, intentos = 0, reT = null;
+  const fire = ev => setTimeout(() => window.onNative(JSON.stringify(ev)), 0);
+  const api = ONLINE.url + '/api/';
+  async function pide(ruta, op) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+    try { const r = await fetch(api + ruta, { cache: 'no-store', signal: c.signal, ...op }); return { status: r.status, d: await r.json() }; }
+    catch (e) { return { status: 0, d: {} }; } finally { clearTimeout(t); }
+  }
+  function cierra() { clearInterval(latido); clearTimeout(reT); const w = ws; ws = null; if (w) try { w.close(1000); } catch (e) {} }
+  function abre() {
+    cierra();
+    const w = ws = new WebSocket(ONLINE.url.replace(/^http/, 'ws') + '/api/sala/' + code);
+    let abierto = false;
+    const t = setTimeout(() => { if (ws === w && !abierto) cae(0); }, 9000);
+    const cae = motivo => {
+      clearTimeout(t); if (ws !== w) return;
+      cierra();
+      if (motivo === 4001) fire({ type: 'nubeFin', error: 'Has entrado en este alboroque desde otro sitio.' });
+      else otraVez();
+    };
+    w.onopen = () => { clearTimeout(t); if (ws !== w) return; abierto = true; visto = Date.now(); fire({ type: 'connected' }); };
+    w.onmessage = e => { if (ws !== w) return; visto = Date.now(); intentos = 0; if (e.data !== 'pong') fire({ type: 'msg', data: e.data }); };
+    w.onclose = e => cae(e.code); w.onerror = () => {};
+    latido = setInterval(() => { if (Date.now() - visto > 50000) cae(0); else if (w.readyState === 1) w.send('ping'); }, 20000);
+  }
+  function otraVez() {       // se ha cortado: se vuelve a intentar solo antes de molestar
+    if (++intentos > 6) { fire({ type: 'disconnected' }); return; }
+    if (intentos > 1) overlay('Se ha ido la conexión. Volviendo al alboroque… 📡', [['Salir', goHome]]);
+    reT = setTimeout(entra, intentos === 1 ? 300 : 2000);
+  }
+  async function entra() {
+    const c = code, r = await pide('sala/' + c);
+    if (c !== code || !code) return;
+    if (r.status === 200) abre();
+    else if (r.status === 404) fire({ type: 'nubeFin', error: 'No hay ningún alboroque con el código ' + c + '. Míralo bien, o igual ya se ha acabao.' });
+    else otraVez();
+  }
+  // al volver de otra app (mandar el enlace, por ejemplo) se comprueba si la conexión sigue viva
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !ws || ws.readyState !== 1) return;
+    const w = ws, antes = Date.now();
+    try { w.send('ping'); } catch (e) {}
+    setTimeout(() => { if (ws === w && visto < antes) { cierra(); intentos = 0; otraVez(); } }, 4000);
+  });
+  return {
+    get code() { return code; },
+    enlace: () => ONLINE.url + '/?sala=' + code,
+    async crear(m) { const r = await pide('crear', { method: 'POST', body: JSON.stringify(m) }); return r.status === 200 ? r.d.code : null; },
+    connect(c) { code = c; intentos = 0; entra(); },
+    send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); },
+    disconnect() { code = ''; cierra(); },
+  };
+})();
+let nube = ONLINE.page || (!!ONLINE.url && store.get('nube', false));   // ¿jugamos por internet?
+const red = () => nube ? Nube : Net;
+/* Lo que se teclea se perdona: «ajo 472», «AJO472»… */
+const limpiaCodigo = t => { const m = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().match(/([A-Z]{2,9})[^A-Z0-9]*(\d{3})(?!\d)/); return m ? m[1] + '-' + m[2] : null; };
 
 /* ===================== ESTADO ===================== */
-let H = null;            // estado del árbitro (solo si soy anfitrión)
+let H = null;            // el árbitro (solo si soy el anfitrión en modo wifi)
 let S = null;            // último estado público recibido
 let myPid = null;
 let answers = { round: -1, list: [] };
@@ -113,153 +172,34 @@ let awardsOn = false;      // los premios ya han salido en este final
 let rest = null;           // entre piezas: 'edit' (cambiando avatar o ajustes) o 'ready' (de vuelta en la espera)
 
 /* ===================== ÁRBITRO ===================== */
-let pidSeq = 0;
 function hostCreate(room) {
-  H = { room, settings: { target: settings.target, time: settings.time, cats: playCats() }, phase: 'lobby', players: {}, order: [], round: 0, question: null,
-        deadline: 0, answers: {}, votes: {}, result: null, loser: null, deck: [], timer: null, roundPlayers: [], ips: '' };
-  document.body.classList.add('is-host');
-  const p = hostAddPlayer(me.key, me.name, me.avatar, 'local');
-  myPid = p.id;
+  let reloj = null;
+  H = new Arbitro({
+    send: (cid, m) => { if (cid !== 'local') Net.sendTo(cid, m); },
+    all: m => { Net.broadcast(m); if (m.t === 'state') onState(m); else if (m.t === 'answers') onAnswers(m); else if (m.t === 'reac') onReac(m); },
+    timer: ms => { clearTimeout(reloj); if (ms != null) reloj = setTimeout(() => H && H.tick(), ms); },
+    hist: l => { if (l) store.set('hist', l); return store.get('hist', []); },   // memoria entre partidas y salas
+  }, { room, settings: { target: settings.target, time: settings.time, cats: playCats() } });
+  myPid = H.addPlayer(me.key, me.name, me.avatar, 'local').id;
   Net.host(room);
-  hostPush();
+  H.push();
 }
-function hostAddPlayer(key, name, avatar, cid) {
-  let p = Object.values(H.players).find(x => x.key === key);
-  if (p) Object.assign(p, { cid, connected: true, name, avatar });
-  else { p = { id: 'p' + (++pidSeq), key, name, avatar, score: 0, cid, connected: true }; H.players[p.id] = p; H.order.push(p.id); }
-  return p;
-}
-function hostPublic() {
-  return {
-    t: 'state', room: H.room, phase: H.phase, round: H.round, question: H.question, ips: H.ips,
-    timeLeft: Math.max(0, H.deadline - Date.now()), settings: H.settings, result: H.result, loser: H.loser,
-    players: H.order.map(id => { const p = H.players[id]; return { id, name: p.name, avatar: p.avatar, score: p.score, connected: p.connected,
-      answered: id in H.answers, voted: id in H.votes, inRound: H.roundPlayers.includes(id), host: p.cid === 'local' }; }),
-  };
-}
-function hostPush() { const st = hostPublic(); Net.broadcast(st); onState(st); }
-function hostAnswersMsg() { return { t: 'answers', round: H.round, list: H.roundPlayers.map(id => ({ id, img: H.answers[id] || null })) }; }
-
-function hostOnClient(cid, m) {
-  if (m.t === 'hello') {
-    const p = hostAddPlayer(m.key, String(m.name || 'Anónimo').slice(0, 14), String(m.avatar || '').slice(0, 16), cid);
-    Net.sendTo(cid, { t: 'welcome', pid: p.id });
-    if ((H.phase === 'vote' || H.phase === 'results' || H.phase === 'end') && H.round) Net.sendTo(cid, hostAnswersMsg());
-    hostPush();
-    return;
-  }
-  const p = Object.values(H.players).find(x => x.cid === cid);
-  if (p) hostHandle(p.id, m);
-}
-function hostHandle(pid, m) {
-  if (!H.players[pid]) return;
-  if (m.t === 'answer' && H.phase === 'answer' && m.round === H.round && H.roundPlayers.includes(pid) && !(pid in H.answers)) {
-    H.answers[pid] = typeof m.img === 'string' && m.img.startsWith('data:image/') ? m.img : null;
-    hostPush(); hostCheckAnswered();
-  } else if (m.t === 'vote' && H.phase === 'vote' && m.round === H.round && H.roundPlayers.includes(pid) && !(pid in H.votes)) {
-    H.votes[pid] = (Array.isArray(m.picks) ? m.picks : []).filter(x => x !== pid && H.roundPlayers.includes(x));
-    hostPush(); hostCheckVoted();
-  }
-}
-function hostLeave(cid) {
-  const p = Object.values(H.players).find(x => x.cid === cid);
-  if (!p) return;
-  p.connected = false;
-  if (H.phase === 'lobby') { delete H.players[p.id]; H.order = H.order.filter(x => x !== p.id); }
-  hostPush(); hostCheckAnswered(); hostCheckVoted();
-}
-const alive = id => H.players[id] && H.players[id].connected;
-/* Memoria de preguntas jugadas (en el móvil anfitrión, entre partidas y salas):
-   primero salen las nunca vistas; agotadas, las que hace más tiempo que salieron. */
-function pickQuestion(cats) {
-  const hist = store.get('hist', []);                // textos, de la más antigua a la más reciente
-  // Primero la categoría (todas con la misma probabilidad, aunque unos mazos sean más gordos)
-  // y luego la pregunta dentro de ella. Si hay varias, se evita repetir categoría seguida.
-  const last = H && H.lastCat;
-  const choices = cats.length > 1 ? cats.filter(c => c !== last) : cats;
-  const cat = choices[Math.floor(Math.random() * choices.length)];
-  if (H) H.lastCat = cat;
-  const pool = QUESTIONS.filter(q => q.c === cat);
-  const pos = new Map(hist.map((t, i) => [t, i]));
-  const fresh = pool.filter(q => !pos.has(q.q));
-  let q;
-  if (fresh.length) q = fresh[Math.floor(Math.random() * fresh.length)];
-  else {
-    const old = pool.slice().sort((a, b) => pos.get(a.q) - pos.get(b.q));
-    const oldest = old.slice(0, Math.max(1, Math.ceil(old.length / 3)));
-    q = oldest[Math.floor(Math.random() * oldest.length)];
-  }
-  const h = hist.filter(t => t !== q.q); h.push(q.q);
-  store.set('hist', h.slice(-QUESTIONS.length));
-  return q;
-}
-function hostStartRound() {
-  clearTimeout(H.timer);
-  H.question = pickQuestion(H.settings.cats);
-  H.round++; H.phase = 'answer'; H.answers = {}; H.votes = {}; H.result = null;
-  H.roundPlayers = H.order.filter(alive);
-  H.deadline = Date.now() + H.settings.time * 1000;
-  H.timer = setTimeout(hostEndAnswer, H.settings.time * 1000 + 3500); // margen pa' que lleguen los dibujos
-  hostPush();
-}
-function hostCheckAnswered() { if (H.phase === 'answer' && H.roundPlayers.every(id => (id in H.answers) || !alive(id))) hostEndAnswer(); }
-function hostEndAnswer() {
-  if (H.phase !== 'answer') return;
-  clearTimeout(H.timer);
-  H.phase = 'vote'; H.votes = {};
-  H.deadline = Date.now() + VOTE_TIME * 1000;
-  H.timer = setTimeout(hostEndVote, VOTE_TIME * 1000 + 2500);
-  const a = hostAnswersMsg(); Net.broadcast(a); onAnswers(a);
-  hostPush();
-}
-function hostCheckVoted() { if (H.phase === 'vote' && H.roundPlayers.every(id => (id in H.votes) || !alive(id))) hostEndVote(); }
-function hostEndVote() {
-  if (H.phase !== 'vote') return;
-  clearTimeout(H.timer);
-  const res = {};
-  for (const id of H.roundPlayers) {
-    const voters = Object.keys(H.votes).filter(v => v !== id);
-    const n = voters.filter(v => H.votes[v].includes(id)).length;
-    const blank = !H.answers[id];
-    const point = blank || (voters.length > 0 && n * 2 > voters.length);
-    res[id] = { n, voters: voters.length, blank, point };
-    if (point) H.players[id].score++;
-  }
-  H.result = res;
-  const max = Math.max(...H.order.map(id => H.players[id].score));
-  if (max >= H.settings.target) { H.phase = 'end'; H.loser = H.order.filter(id => H.players[id].score === max); }
-  else H.phase = 'results';
-  H.deadline = 0;
-  hostPush();
-}
-/* Tras los premios: mismo grupo, mismo alboroque, con los ajustes que haya puesto el anfitrión. */
-function hostReopen(room) {
-  H.room = room; Net.setRoom(room);
-  H.settings = { target: settings.target, time: settings.time, cats: playCats() };
-  rest = null; hostPush();
-}
-function hostNewGame() {
-  clearTimeout(H.timer);
-  for (const id of H.order) H.players[id].score = 0;
-  H.order = H.order.filter(alive);
-  for (const id in H.players) if (!H.order.includes(id)) delete H.players[id];
-  Object.assign(H, { phase: 'lobby', round: 0, question: null, result: null, loser: null, answers: {}, votes: {}, roundPlayers: [], deadline: 0 });
-  hostPush();
-}
+/* ¿Mando yo? En wifi, quien la monta; por internet lo dice el servidor. */
+const soyJefe = () => !!H || !!(S && S.players.some(p => p.id === myPid && p.host));
 
 /* ===================== EVENTOS DE RED ===================== */
 window.onNative = function (s) {
   const ev = JSON.parse(s);
   switch (ev.type) {
-    case 'hosting': if (H) { H.ips = ev.ips; H.webPort = ev.webPort || 0; hostPush(); } break;
+    case 'hosting': if (H) { H.ips = ev.ips; H.webPort = ev.webPort || 0; H.push(); } break;
     case 'hostError': overlay('No se ha podido montar el alboroque: ' + ev.error, [['Vale', goHome]]); break;
     case 'clientJoin': break;
-    case 'clientMsg': if (H) { try { hostOnClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
-    case 'clientLeave': if (H) hostLeave(ev.cid); break;
+    case 'clientMsg': if (H) { try { H.onClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
+    case 'clientLeave': if (H) H.leave(ev.cid); break;
     case 'rooms': renderRooms(ev.list || []); break;
     case 'connected':
       lastConn = { ip: ev.ip, port: ev.port }; hideOverlay(); Net.stopDiscover();
-      Net.send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
+      red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
       break;
     case 'connectError': overlay('No hay manera de unirse a ese convite 😕 (' + ev.error + ')', [['Vale', hideOverlay]]); break;
     case 'msg': {
@@ -267,6 +207,14 @@ window.onNative = function (s) {
       if (m.t === 'welcome') myPid = m.pid;
       else if (m.t === 'state') onState(m);
       else if (m.t === 'answers') onAnswers(m);
+      else if (m.t === 'reac') onReac(m);
+      else if (m.t === 'lleno') overlay('Ese alboroque está hasta los topes 🍻', [['Vale', goHome]]);
+      break;
+    }
+    case 'nubeFin': {
+      const t = ev.error;
+      if (S) goHome(); else { Nube.disconnect(); if (current === 'avatar') { ONLINE.sala = null; toMode(); } }
+      overlay(t, [['Vale', hideOverlay]]);
       break;
     }
     case 'update': {
@@ -290,21 +238,28 @@ window.onNative = function (s) {
       break;
     case 'disconnected':
       if (leaving || H) break;
-      overlay('Se ha perdío la conexión con el anfitrión 📵', [['Reconectar', reconnect], ['Salir', goHome]]);
+      overlay(nube ? 'No hay manera de volver al alboroque 📵 ¿Tienes internet?' : 'Se ha perdío la conexión con el anfitrión 📵', [['Reconectar', reconnect], ['Salir', goHome]]);
       break;
   }
 };
-function reconnect() { if (lastConn) { overlay('Reconectando…', []); Net.connect(lastConn.ip, lastConn.port); } }
+function reconnect() {
+  if (nube) { overlay('Reconectando…', [['Salir', goHome]]); Nube.connect(Nube.code); return; }
+  if (lastConn) { overlay('Reconectando…', []); Net.connect(lastConn.ip, lastConn.port); }
+}
 
 /* ===================== CLIENTE: RENDER ===================== */
 const playerById = id => (S && S.players.find(p => p.id === id)) || { name: '¿?', avatar: '' };
-function onAnswers(m) { answers = m; if (S && (S.phase === 'vote' || S.phase === 'results' || S.phase === 'end')) render(); }
+function onAnswers(m) {
+  // los dibujos vienen de fuera y acaban en la pantalla: solo se acepta una imagen de verdad
+  answers = { round: m.round, list: m.list.map(a => ({ id: a.id, img: okImg(a.img) ? a.img : null })) };
+  if (S && (S.phase === 'vote' || S.phase === 'results' || S.phase === 'end')) render(); }
 function onState(st) {
   if (!myPid) return;
   const key = st.phase + ':' + st.round;
   const changed = key !== lastPhaseKey;
   lastPhaseKey = key;
   S = st;
+  document.body.classList.toggle('is-host', soyJefe());
   if (st.timeLeft) localDeadline = Date.now() + st.timeLeft;
   if (changed) {
     // partida nueva: las rondas vuelven a empezar por la 1, así que lo enviado antes ya no cuenta
@@ -313,6 +268,7 @@ function onState(st) {
     if (st.phase === 'vote') picks = new Set();
     if (st.phase === 'end') { laughEnd = Date.now() + LAUGH_TIME * 1000; awardsOn = false; recordGame(st); }
     if (st.phase !== 'lobby') { rest = null; stopAwards(); }
+    if (nube && st.phase === 'answer' && st.question) { const h = store.get('hist', []).filter(t => t !== st.question.q); h.push(st.question.q); store.set('hist', h.slice(-QUESTIONS.length)); }
     if (st.phase === 'answer' || st.phase === 'end') buzz(st.phase === 'end' ? [200, 100, 200, 100, 400] : 80);
   }
   render(changed);
@@ -339,7 +295,7 @@ function render(changed) {
     case 'lobby': {
       show('lobby');
       $('#lobby-room').textContent = S.room;
-      $('#lobby-ip').textContent = H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Dentro del convite';
+      $('#lobby-ip').textContent = nube ? 'Alboroque por internet' : H ? (S.ips ? 'Tu IP: ' + S.ips : '') : 'Dentro del convite';
       renderInvite();
       $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('');
       const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => CATS[c].ico + ' ' + CATS[c].n).join(', ');
@@ -350,7 +306,7 @@ function render(changed) {
     }
     case 'answer': {
       if (!inRound) { showWait('Te toca esperar a la siguiente'); break; }
-      if (submittedRound === S.round) { showWait('¡Enviao!'); break; }
+      if (submittedRound === S.round || meP.answered) { showWait('¡Enviao!'); break; }
       if (changed || !$('#s-answer').classList.contains('on')) {
         show('answer');
         const c = CATS[S.question.c];
@@ -362,7 +318,8 @@ function render(changed) {
       break;
     }
     case 'vote': {
-      if (!inRound || votedRound === S.round || answers.round !== S.round) { showWait(inRound && votedRound === S.round ? '¡Votao!' : 'Esperando votos…'); break; }
+      const votao = votedRound === S.round || (meP && meP.voted);
+      if (!inRound || votao || answers.round !== S.round) { showWait(inRound && votao ? '¡Votao!' : 'Esperando votos…'); break; }
       show('vote');
       setQ($('#vote-q'));
       $('#vote-grid').innerHTML = answers.list.map(a => {
@@ -414,8 +371,9 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   current = id;
   document.body.dataset.screen = id;
+  document.body.classList.toggle('reac-on', nube && !!S && ['wait', 'results', 'end', 'premios'].includes(id));
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
-  if (id === 'join') { Net.discover(); renderRooms([]); } else Net.stopDiscover();
+  if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
 }
 function overlay(text, buttons) {
   $('#ov-text').textContent = text;
@@ -430,8 +388,9 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.rem
 function goHome() {
   hideOverlay();
   leaving = true;
-  if (H) { clearTimeout(H.timer); Net.stopHost(); H = null; }
-  Net.disconnect();
+  if (H) { H.due = 0; H.arm(); Net.stopHost(); H = null; }
+  else if (nube && S) Nube.send({ t: 'bye' });
+  Net.disconnect(); Nube.disconnect(); enlaceEnBarra('');
   setTimeout(() => { leaving = false; }, 500);
   document.body.classList.remove('is-host');
   rest = null; awardsOn = false; stopAwards(); submittedRound = votedRound = -1;
@@ -495,12 +454,59 @@ $('#b-howto').onclick = () => { closeMenu(); openHowto(); };
 $('#b-howto-close').onclick = closeHowto;
 $('#b-confirm').onclick = () => {
   if (needName() || backToConvite()) return;
+  if (ONLINE.sala) { unirNube(ONLINE.sala); return; }   // ha llegado con un enlace: derecho al convite
+  toMode();
+};
+function toMode() {
   const a = avatarById(me.avatar);
   $('#me-card').innerHTML = `${avHtml(me.avatar, 'me-av')}<div><b>${esc(me.name)}</b><small>${esc(a ? a.n : '')}</small></div>`;
-  show('mode');
+  renderRed(); show('mode');
+}
+/* ----- wifi o internet ----- */
+function renderRed() {
+  $('#seg-red').classList.toggle('hidden', !ONLINE.url || ONLINE.page);
+  document.querySelectorAll('#seg-red button').forEach(b => b.classList.toggle('sel', (b.dataset.v === 'nube') === nube));
+  $('#red-nota').textContent = nube ? 'Cada uno en su casa: os juntáis con un código.' : 'Todos en la misma wifi, no hace falta internet.';
+  $('#red-nota').classList.toggle('hidden', !ONLINE.url);
+  $('#join-wifi').classList.toggle('hidden', nube); $('#join-nube').classList.toggle('hidden', !nube);
+}
+$('#seg-red').onclick = e => { const b = e.target.closest('button'); if (!b) return; nube = b.dataset.v === 'nube'; store.set('nube', nube); renderRed(); };
+/* En la web se deja el código en la dirección: si se recarga la página se vuelve al mismo convite */
+function enlaceEnBarra(code) {
+  if (!ONLINE.page) return;
+  ONLINE.sala = code || null;
+  try { history.replaceState(null, '', code ? '?sala=' + code : location.pathname); } catch (e) {}
+}
+function unirNube(code) { enlaceEnBarra(code); store.set('sala', code); overlay('Uniéndote al convite…', [['Déjalo', () => { hideOverlay(); Nube.disconnect(); }]]); Nube.connect(code); }
+let creando = false;
+async function crearNube(room) {
+  if (creando) return;
+  creando = true; overlay('Montando el alboroque…', []);
+  const code = await Nube.crear({ key: me.key, room, settings: { target: settings.target, time: settings.time, cats: playCats() }, hist: store.get('hist', []) });
+  creando = false;
+  if (code) unirNube(code);
+  else overlay('No se ha podido montar el alboroque por internet 😕\nMira si tienes conexión y prueba otra vez.', [['Vale', hideOverlay]]);
+}
+$('#b-code').onclick = () => { const c = limpiaCodigo($('#in-code').value); if (c) unirNube(c); else toast('El código es una palabra y tres números, tipo AJO-472'); };
+$('#in-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); $('#b-code').click(); } });
+$('#b-share').onclick = async () => {
+  const url = Nube.enlace(), text = '¡Vente al alboroque «' + S.room + '»! Código ' + Nube.code + ' 🐴 ' + url;
+  if (window.Android && Android.share) { Android.share(text); return; }
+  if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(text); toast('Enlace copiado. ¡Mándalo!'); } catch (e) { toast('Código: ' + Nube.code); }
 };
+/* ----- reacciones (solo por internet: en persona ya os oís) ----- */
+$('#reac').innerHTML = REAC.map(e => `<button data-e="${e}">${e}</button>`).join('');
+$('#reac').onclick = e => { const b = e.target.closest('button'); if (b) Nube.send({ t: 'reac', e: b.dataset.e }); };
+function onReac(m) {
+  if (!S || !REAC.includes(m.e) || document.querySelectorAll('.reac-vuela').length > 25) return;
+  const d = document.createElement('div');
+  d.className = 'reac-vuela'; d.style.left = 8 + Math.random() * 74 + '%';
+  d.innerHTML = `<b>${m.e}</b><span>${esc(playerById(m.pid).name)}</span>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+}
 $('#b-create').onclick = () => { if (needName()) return; $('#in-room').value = 'Casa de ' + me.name; renderSettings(); show('create'); };
-$('#b-join').onclick = () => { if (needName()) return; show('join'); };
+$('#b-join').onclick = () => { if (needName()) return; if (nube && !$('#in-code').value) $('#in-code').value = store.get('sala', ''); show('join'); };
 
 /* ----- ajustes ----- */
 $('#pref-sound').checked = prefs.sound; $('#pref-vib').checked = prefs.vib;
@@ -557,7 +563,11 @@ $('#cats').onclick = e => {
 $('#b-open').onclick = () => {
   store.set('settings', settings);
   const room = ($('#in-room').value.trim() || 'Casa de ' + me.name).slice(0, 22);
-  if (H) hostReopen(room); else hostCreate(room);
+  if (S) {       // tras los premios: mismo grupo, mismo alboroque, con los ajustes nuevos
+    if (H) Net.setRoom(room);
+    rest = null; sendGame({ t: 'ajustes', room, settings: { target: settings.target, time: settings.time, cats: playCats() } }); render(true);
+  } else if (nube) crearNube(room);
+  else hostCreate(room);
 };
 
 function renderRooms(list) {
@@ -568,15 +578,15 @@ function renderRooms(list) {
 $('#rooms').onclick = e => { const b = e.target.closest('button'); if (!b) return; overlay('Conectando…', []); Net.connect(b.dataset.ip, +b.dataset.port); };
 $('#b-ip').onclick = () => { const ip = $('#in-ip').value.trim(); if (!ip) return; overlay('Conectando…', []); Net.connect(ip, 47800); };
 
-$('#b-start').onclick = () => H && hostStartRound();
-$('#b-next').onclick = () => H && hostStartRound();
+$('#b-start').onclick = () => sendGame({ t: 'start' });
+$('#b-next').onclick = () => sendGame({ t: 'start' });
 $('#b-again').onclick = () => showAwards();
 $('#b-pieza').onclick = otraPieza;
-$('#b-force').onclick = () => { if (!H) return; if (H.phase === 'answer') hostEndAnswer(); else if (H.phase === 'vote') hostEndVote(); };
+$('#b-force').onclick = () => sendGame({ t: 'fuerza' });
 $('#b-leave').onclick = askLeave;
 $('#b-leave2').onclick = askLeave;
 
-function sendGame(m) { if (H) hostHandle(myPid, m); else Net.send(m); }
+function sendGame(m) { if (H) H.handle(myPid, m); else red().send(m); }
 
 /* ===================== PIZARRA ===================== */
 const pad = $('#pad'), ctx = pad.getContext('2d');
@@ -717,12 +727,12 @@ function confetti() {
 function otraPieza() {
   if (!S) return;
   stopAwards(); rest = 'edit';
-  if (H) { $('#in-room').value = H.room; renderSettings(); show('create'); hostNewGame(); }
+  if (soyJefe()) { $('#in-room').value = S.room; renderSettings(); show('create'); sendGame({ t: 'nueva' }); }
   else { renderAvatars(); show('avatar'); }
 }
 function backToConvite() {
   if (!S || rest !== 'edit') return false;
-  Net.send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
+  red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
   rest = 'ready'; render(true);
   return true;
 }
@@ -762,7 +772,7 @@ setInterval(() => {
 }, 200);
 
 renderAvatars();
-if (!Net.native) document.title += ' (modo navegador)';
+if (!Net.native && !Net.web && !ONLINE.page) document.title += ' (modo navegador)';
 
 /* ===================== ACTUALIZACIONES (Releases de GitHub) ===================== */
 const Upd = { info: null };
@@ -798,7 +808,13 @@ function inviteUrls() {
 }
 let inviteShown = '';
 function renderInvite() {
-  const box = $('#lobby-qr'), urls = inviteUrls();
+  const box = $('#lobby-qr'), urls = nube ? [Nube.enlace()] : inviteUrls();
+  $('#b-share').classList.toggle('hidden', !nube);
+  box.classList.toggle('nube', nube);
+  $('#qr-title').textContent = nube ? Nube.code : '¿Hay iPhones en el convite?';
+  $('#qr-title').classList.toggle('codigo', nube);
+  $('#qr-desc').textContent = nube ? 'Este es el código. Mándalo, o que apunten la cámara aquí: se juega desde el navegador, sin instalar nada.'
+    : 'Que apunten la cámara a este código (misma wifi) y se abre el juego en Safari.';
   if (!urls.length) { box.classList.add('hidden'); inviteShown = ''; return; }
   box.classList.remove('hidden');
   if (inviteShown === urls.join()) return;
@@ -815,6 +831,12 @@ if (Net.web) {
     overlay('Uniéndote al convite…', []);
     Net.connect();
   };
+}
+if (ONLINE.page) {
+  ONLINE.sala = limpiaCodigo(new URLSearchParams(location.search).get('sala'));
+  if (ONLINE.sala) { renderAvatars(); show('avatar'); toast('Convite ' + ONLINE.sala + ': elige avatar, pon tu nombre ¡y a jugar!'); }
+}
+if (Net.web || ONLINE.page) {
   // el iPhone no tiene botón de atrás del sistema: uno propio en las pantallas sueltas
   $('#web-back').onclick = () => window.onBack();
   // vibración: Safari no la tiene

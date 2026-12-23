@@ -16,6 +16,8 @@ La APK de Android está en [Releases](../../releases). Hay que permitir «instal
 
 ## Estructura
 - `assets/` — el juego (HTML, CSS, JS, preguntas, avatares, iconos e ilustraciones)
+- `assets/arbitro.js` — las reglas de la partida; las usan tanto el móvil anfitrión (wifi) como el servidor
+- `online/worker.js`, `wrangler.jsonc` — servidor de partidas por internet y web del juego (Cloudflare Workers + Durable Objects, `npx wrangler deploy`)
 - `src/` — envoltorio Android (WebView + red local TCP/UDP)
 - `res/`, `AndroidManifest.xml` — recursos e icono de la app
 - `build.ps1` — compila y firma la APK con el SDK de Android (necesita `ceporro.keystore`, que no está en el repositorio)
