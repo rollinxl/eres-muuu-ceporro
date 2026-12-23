@@ -4,4 +4,6 @@
 - [ ] Probarlo en plegables de verdad (Galaxy Z Fold y Z Flip, iPhone Duo). Hasta ahora solo se ha probado en el navegador y con un pliegue simulado.
 - [ ] iPhone Duo: Safari 27.1 trae la detección del pliegue como opción en pruebas. Mientras tanto se usa Ajustes > Dos pantallas > Siempre.
 - [ ] Carteles casi cuadrados de «crear alboroque» y «elegir avatar» para el móvil abierto del todo.
-- [ ] Fondos nuevos de convite, espera, votación, resultados y final (los manda el usuario).
+- [x] Pantallas ilustradas de votación y resultados (1.23).
+- [ ] Fondos nuevos de convite, respuesta, espera y final (los manda el usuario).
+- [ ] Comprobar en móviles con muesca que ya no sale la franja negra de arriba (1.23).

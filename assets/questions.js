@@ -6,10 +6,10 @@
 //   cua = La cuadrilla (preguntas sobre los que estáis jugando)
 // Recuerda: no gana quien acierta, se salva quien piensa como la mayoría.
 const CATS = {
-  sab: { n: 'Sabiduría manchega', col: '#C8860D', ico: '🌾' },
-  cul: { n: 'Cultura de barra',   col: '#5E7F1E', ico: '🍺' },
-  cal: { n: 'Preguntas calientes', col: '#A3213A', ico: '🌶️' },
-  cua: { n: 'La cuadrilla',        col: '#6B3FA0', ico: '👯' },
+  sab: { n: 'Sabiduría manchega', col: '#C8860D', ico: 'espiga' },
+  cul: { n: 'Cultura de barra',   col: '#5E7F1E', ico: 'jarra' },
+  cal: { n: 'Preguntas calientes', col: '#A3213A', ico: 'guindilla' },
+  cua: { n: 'La cuadrilla',        col: '#6B3FA0', ico: 'cuadrilla' },
 };
 
 const Q = {

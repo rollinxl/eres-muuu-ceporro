@@ -8,6 +8,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#b9602a;color:#2B1B0E;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
 #f{position:absolute;inset:0;--u:min(1vh,.56vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);padding:19vh 34vh 9vh 29vh}
+#f{border-top:var(--nt,0px) solid transparent}
 #f::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 18%,#fbe3ba 18% 93%,transparent 93%);border:0 solid;border-image:url(img/modo-h.webp) 0 252 0 215 fill/0 27.1vh 0 23.12vh stretch}
 #f>*{position:relative}
 /* mitad casi cuadrada (plegables tipo concha): pergamino con marco de madera, sin adornos a los lados */
@@ -35,6 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#b9602a;color:#2B1B0E;
 .muchos .j{width:calc(var(--u)*11.5)}.muchos .j img{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5)}.muchos .j b{font-size:calc(var(--u)*3)}.muchos .j i{font-size:calc(var(--u)*3.2)}
 .medios .j{width:calc(var(--u)*24)}.medios .j img{width:calc(var(--u)*22);height:calc(var(--u)*22)}.medios .j b{font-size:calc(var(--u)*4.6)}
 .solo .j{width:calc(var(--u)*40)}.solo .j img{width:calc(var(--u)*38);height:calc(var(--u)*38)}.solo .j b{font-size:calc(var(--u)*8)}.solo .j i{display:none}
+.ic{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em}
 </style>
 </head>
 <body>
@@ -44,6 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#b9602a;color:#2B1B0E;
   <div id="preg" class="no"><div id="q"><span id="cat"></span><div id="caja"></div></div><div id="t"></div></div>
   <div id="gente"></div>
 </div>
+<script src="iconos.js"></script>
 <script>
 'use strict';
 /* Pantalla de arriba del modo dos pantallas: solo pinta lo que le manda el juego (DOS en app.js). */
@@ -55,7 +58,7 @@ function pinta(e) {
   $('txt').classList.toggle('no', !e.txt); $('txt').classList.toggle('g', !!e.grande); $('txt').textContent = e.txt || '';
   $('preg').classList.toggle('no', !e.q);
   if (e.q) {
-    $('cat').textContent = e.cat; $('cat').style.background = e.col; $('caja').textContent = e.q;
+    $('cat').innerHTML = ic(e.ci); $('cat').append(' ' + e.cat); $('cat').style.background = e.col; $('caja').textContent = e.q;
     $('t').classList.toggle('no', e.t == null); $('t').textContent = e.t == null ? '' : e.t; $('t').classList.toggle('prisa', e.t != null && e.t <= 5);
   }
   const g = $('gente'), l = e.gente || [];

@@ -60,21 +60,21 @@
 <section id="s-settings" class="screen paper">
   <div class="topbar"><h2><img class="ico-h" src="icons/navaja.webp" alt="">Ajustes</h2></div>
   <div class="card">
-    <label class="toggle"><span>🔊 Sonido</span><input type="checkbox" id="pref-sound"></label>
-    <label class="toggle"><span>📳 Vibración</span><input type="checkbox" id="pref-vib"></label>
+    <label class="toggle"><span><i data-ic="cencerro"></i> Sonido</span><input type="checkbox" id="pref-sound"></label>
+    <label class="toggle"><span><i data-ic="movil"></i> Vibración</span><input type="checkbox" id="pref-vib"></label>
   </div>
   <div class="card" id="dos-card">
-    <label>📖 Dos pantallas <small class="muted">(plegables)</small></label>
+    <label><i data-ic="plegable"></i> Dos pantallas <small class="muted">(plegables)</small></label>
     <div class="seg" id="seg-dos" role="group" aria-label="Dos pantallas"><button data-v="auto">Al doblarlo</button><button data-v="si">Siempre</button><button data-v="no">Nunca</button></div>
     <p class="muted" id="dos-nota"></p>
   </div>
   <div class="card">
     <label>Borrar el ranking de este móvil</label>
-    <button id="b-reset-rank">🗑 Borrar ranking</button>
+    <button id="b-reset-rank"><i data-ic="escoba"></i> Borrar ranking</button>
   </div>
   <div class="card" id="upd-card">
     <label>Versión <b id="app-ver"></b></label>
-    <button id="b-update">🔄 Buscar actualizaciones</button>
+    <button id="b-update"><i data-ic="molino"></i> Buscar actualizaciones</button>
   </div>
   <p class="muted center">Los puntos y el tiempo de cada partida se eligen al crear el alboroque.</p>
 </section>
@@ -94,7 +94,7 @@
     <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
     <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
     <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.22</p>
+    <p class="muted">Versión 1.23</p>
   </div>
 </section>
 
@@ -124,7 +124,7 @@
   <div id="join-wifi">
   <p class="muted center">Alboroques montaos en esta wifi:</p>
   <div class="card">
-    <div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… 📡</p></div>
+    <div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… <i data-ic="sarten"></i></p></div>
   </div>
   <div class="card">
     <label>¿No sale? Escribe la IP del anfitrión</label>
@@ -138,7 +138,7 @@
   <div class="sala-letrero"><i class="soga"></i><i class="soga"></i><h2 id="lobby-room">Alboroque</h2></div>
   <div class="sala-panel hoja" id="lobby-qr">
     <div id="qr-img" class="qr-img"></div>
-    <div class="qr-txt"><b id="qr-title"></b><span id="qr-desc"></span><small id="qr-url"></small><button id="b-share" class="hidden">Mandar el enlace 📲</button></div>
+    <div class="qr-txt"><b id="qr-title"></b><span id="qr-desc"></span><small id="qr-url"></small><button id="b-share" class="hidden">Mandar el enlace <i data-ic="carta"></i></button></div>
   </div>
   <div class="sala-panel jug">
     <h3><img src="img/sala-jugadores.webp" alt="Jugadores"><b id="lobby-n"></b></h3>
@@ -158,11 +158,11 @@
     <div class="qtop"><span class="chip" id="q-cat"></span><span class="timer" id="t-answer">30</span></div>
     <div class="qtext" id="q-text"></div>
   </div>
-  <div class="padwrap"><canvas id="pad"></canvas><div class="padhint" id="padhint">Escribe aquí con el dedo ✍️</div></div>
+  <div class="padwrap"><canvas id="pad"></canvas><div class="padhint" id="padhint">Escribe aquí con el dedo <i data-ic="lapiz"></i></div></div>
   <div class="tools">
     <div class="colors" id="colors"></div>
-    <button id="b-undo">↶</button>
-    <button id="b-clear">🗑</button>
+    <button id="b-undo" aria-label="Deshacer"><i data-ic="deshacer"></i></button>
+    <button id="b-clear" aria-label="Borrar todo"><i data-ic="escoba"></i></button>
     <button class="go" id="b-send">¡Listo!</button>
   </div>
 </section>
@@ -173,28 +173,23 @@
   <div class="card qmini" id="wait-q"></div>
   <p class="muted center">Esperando a la cuadrilla… <span id="t-wait"></span></p>
   <div class="card"><div id="wait-players" class="plist small"></div></div>
-  <div class="btns host-only"><button class="link" id="b-force">Dejar de esperar ⏩</button></div>
+  <div class="btns host-only"><button class="link" id="b-force">Dejar de esperar</button></div>
 </section>
 
 <!-- VOTAR -->
-<section id="s-vote" class="screen">
-  <div class="card qmini" id="vote-q"></div>
-  <p class="center hint">Toca las respuestas que <b>NO</b> coinciden con la mayoría <span class="timer sm" id="t-vote"></span></p>
-  <div id="vote-grid" class="grid"></div>
-  <div class="btns sticky"><button class="big" id="b-vote">Votar</button></div>
+<section id="s-vote" class="screen voto">
+  <div class="vt-preg" id="vote-preg"><span class="vt-cat" id="vote-cat"></span><b class="vt-q" id="vote-q"></b></div>
+  <div class="vt-aviso" role="note" aria-label="Marca las respuestas que no coinciden con la mayoría"><span class="timer" id="t-vote"></span></div>
+  <div class="vt-panel"><div id="vote-grid" class="grid"></div><i class="riel"><b></b></i></div>
+  <button class="img-btn" id="b-vote" aria-label="Votar"></button>
 </section>
 
 <!-- RESULTADOS -->
-<section id="s-results" class="screen">
-  <h2 class="solo-uno">Así ha quedao</h2>
-  <div class="card qmini" id="res-q"></div>
-  <div id="res-grid" class="grid"></div>
-  <h3 class="solo-uno">Puntos de ceporro 🐴</h3>
-  <div class="card solo-uno"><div id="res-score" class="plist score"></div></div>
-  <div class="btns sticky">
-    <button class="big host-only" id="b-next">Siguiente pregunta</button>
-    <p class="guest-only center wait">El anfitrión pasa a la siguiente…</p>
-  </div>
+<section id="s-results" class="screen resu">
+  <h2 class="rs-tit">Así ha quedao</h2>
+  <div class="rs-panel" role="group" aria-label="Puntos de ceporro"><div id="res-score" class="plist score"></div><i class="riel"><b></b></i></div>
+  <button class="img-btn host-only" id="b-next" aria-label="Siguiente pregunta"></button>
+  <p class="guest-only rs-espera">El anfitrión pasa a la siguiente…</p>
 </section>
 
 <!-- FINAL -->
@@ -202,10 +197,10 @@
   <p class="drum">Y el Ceporro del Pueblo es…</p>
   <div id="end-loser" class="loser"></div>
   <h1 class="endtitle">¡ERES MUUU<br>CEPORRO!</h1>
-  <p class="laugh">Reíros a gusto 🤣 · Entrega de premios en <b id="t-laugh">10</b></p>
+  <p class="laugh">Reíros a gusto <i data-ic="risa"></i> · Entrega de premios en <b id="t-laugh">10</b></p>
   <div class="card"><div id="end-score" class="plist score"></div></div>
   <div class="btns">
-    <button class="big" id="b-again">¡A por los premios! 🏆</button>
+    <button class="big" id="b-again">¡A por los premios! <i data-ic="premio"></i></button>
     <button class="link" id="b-leave2">Salir</button>
   </div>
 </section>
@@ -231,7 +226,7 @@
   <div class="oc-body">
     <img class="ico-big" src="icons/garrota.webp" alt=""><div class="ribbon green">¿CÓMO SE JUEGA?</div>
     <div class="card rules">
-      <p class="golden">🎯 Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
+      <p class="golden"><i data-ic="oveja"></i> Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
       <ol>
         <li><b>Monta el alboroque.</b> Un móvil crea el alboroque y los demás se unen al convite. Podéis jugar <b>en la misma wifi</b> (o en el punto de acceso del móvil que monta el alboroque) o <b>por internet</b>, cada uno en su casa, con el código o el enlace que os pase quien lo monte. <b>Los iPhone</b> no necesitan instalar nada: escanean con la cámara el código QR que sale en la espera y juegan desde Safari.</li>
         <li><b>Sale una pregunta</b> en todos los móviles a la vez.</li>
@@ -240,28 +235,25 @@
         <li><b>Si más de la mitad te marca</b>, te comes un <b>punto de ceporro</b>. Si la dejas en blanco, también.</li>
         <li><b>El primero que llegue al límite</b> de puntos es proclamado <b>EL CEPORRO DEL PUEBLO</b>, y luego viene la entrega de premios, con podio pa' los tres más ceporros.</li>
       </ol>
-      <p class="cats-legend">
-        <span style="background:#C8860D">🌾 Sabiduría manchega</span>
-        <span style="background:#5E7F1E">🍺 Cultura de barra</span>
-        <span style="background:#A3213A">🌶️ Preguntas calientes</span>
-        <span style="background:#6B3FA0">👯 La cuadrilla</span>
-      </p>
     </div>
     <button class="cta small" id="b-play2">¡A JUGAR!</button>
   
   </div>
 </div>
 
-<button id="web-back" class="web-back" aria-label="Atrás">⬅</button>
-<div id="overlay" class="overlay hidden"><div class="card"><p id="ov-text"></p><div class="btns" id="ov-btns"></div></div></div>
+<button id="web-back" class="web-back" aria-label="Atrás"><i data-ic="atras"></i></button>
+<div id="overlay" class="overlay hidden"><div class="card"><div id="ov-ic"></div><p id="ov-text"></p><div class="btns" id="ov-btns"></div></div></div>
 <div id="reac" class="reac"></div>
 <div id="toast" class="toast hidden"></div>
 
+<script src="iconos.js"></script>
 <script src="avatars/avatars.js"></script>
 <script src="questions.js"></script>
 <script src="qr.js"></script>
 <script src="arbitro.js"></script>
 <script src="online.js"></script>
+<script src="sonidos.js"></script>
+<script src="reacciones.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

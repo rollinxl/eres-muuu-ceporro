@@ -14,7 +14,7 @@ const store = { get: (k, d) => { try { const v = localStorage.getItem('cepo_' + 
 const avatarById = id => AVATARS.find(a => a.id === id) || null;
 function avHtml(id, cls = 'avi') {
   const a = avatarById(id);
-  return a ? `<img class="${cls}" src="${a.img}" alt="${esc(a.n)}">` : `<span class="${cls} emo">${esc(id || '❔')}</span>`;
+  return a ? `<img class="${cls}" src="${a.img}" alt="${esc(a.n)}">` : `<span class="${cls} emo">${esc(id || '?')}</span>`;
 }
 const prefs = Object.assign({ sound: true, vib: true, dos: 'auto' }, store.get('prefs', {}));
 
@@ -127,7 +127,7 @@ const Nube = (function () {
   }
   function otraVez() {       // se ha cortado: se vuelve a intentar solo antes de molestar
     if (++intentos > 6) { fire({ type: 'disconnected' }); return; }
-    if (intentos > 1) overlay('Se ha ido la conexión. Volviendo al alboroque… 📡', [['Salir', goHome]]);
+    if (intentos > 1) overlay('Se ha ido la conexión. Volviendo al alboroque…', [['Salir', goHome]], 'sarten');
     reT = setTimeout(entra, intentos === 1 ? 300 : 2000);
   }
   async function entra() {
@@ -197,19 +197,20 @@ window.onNative = function (s) {
     case 'clientMsg': if (H) { try { H.onClient(ev.cid, JSON.parse(ev.data)); } catch (e) { console.error(e); } } break;
     case 'clientLeave': if (H) H.leave(ev.cid); break;
     case 'rooms': renderRooms(ev.list || []); break;
+    case 'muesca': muesca(ev.p); break;
     case 'pantalla': DOS.pantalla(ev.p); break;
     case 'connected':
       lastConn = { ip: ev.ip, port: ev.port }; hideOverlay(); Net.stopDiscover();
       red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
       break;
-    case 'connectError': overlay('No hay manera de unirse a ese convite 😕 (' + ev.error + ')', [['Vale', hideOverlay]]); break;
+    case 'connectError': overlay('No hay manera de unirse a ese convite (' + ev.error + ')', [['Vale', hideOverlay]], 'triste'); break;
     case 'msg': {
       const m = JSON.parse(ev.data);
       if (m.t === 'welcome') myPid = m.pid;
       else if (m.t === 'state') onState(m);
       else if (m.t === 'answers') onAnswers(m);
       else if (m.t === 'reac') onReac(m);
-      else if (m.t === 'lleno') overlay('Ese alboroque está hasta los topes 🍻', [['Vale', goHome]]);
+      else if (m.t === 'lleno') overlay('Ese alboroque está hasta los topes', [['Vale', goHome]], 'jarra');
       break;
     }
     case 'nubeFin': {
@@ -221,7 +222,7 @@ window.onNative = function (s) {
     case 'update': {
       Upd.info = ev;
       if (ev.available) { if (ev.manual || (current === 'home' && store.get('skipVer', '') !== ev.latest)) offerUpdate(ev); }
-      else if (ev.manual) toast('Ya tienes la última versión (' + ev.current + ') 👌');
+      else if (ev.manual) toast('Ya tienes la última versión (' + ev.current + ')');
       break;
     }
     case 'updateError': if (ev.manual) toast('No se ha podido comprobar. ¿Hay internet?'); break;
@@ -230,16 +231,16 @@ window.onNative = function (s) {
       overlay('Android pide permiso para que el juego instale su actualización.\n\nActiva «Permitir de esta fuente», vuelve aquí y pulsa Actualizar otra vez.',
         [['Actualizar', () => startUpdate(Upd.info)], ['Más tarde', hideOverlay]]);
       break;
-    case 'updInstalling': overlay('Confirma la instalación en la ventana de Android 👇', [['Cerrar', hideOverlay]]); break;
+    case 'updInstalling': overlay('Confirma la instalación en la ventana de Android', [['Cerrar', hideOverlay]], 'molino'); break;
     case 'updDone': hideOverlay(); break;
     case 'updCancelled': overlay('Actualización cancelada. Puedes hacerla cuando quieras desde Ajustes.', [['Vale', hideOverlay]]); break;
     case 'updFailed':
-      overlay('No se ha podido actualizar 😕\n' + (ev.error || ''),
+      overlay('No se ha podido actualizar\n' + (ev.error || ''),
         [['Descargar en el navegador', () => { Android.openUrl(Upd.info ? (Upd.info.url || Upd.info.page) : ''); hideOverlay(); }], ['Cerrar', hideOverlay]]);
       break;
     case 'disconnected':
       if (leaving || H) break;
-      overlay(nube ? 'No hay manera de volver al alboroque 📵 ¿Tienes internet?' : 'Se ha perdío la conexión con el anfitrión 📵', [['Reconectar', reconnect], ['Salir', goHome]]);
+      overlay(nube ? 'No hay manera de volver al alboroque. ¿Tienes internet?' : 'Se ha perdío la conexión con el anfitrión', [['Reconectar', reconnect], ['Salir', goHome]], 'triste');
       break;
   }
 };
@@ -270,18 +271,22 @@ function onState(st) {
     if (st.phase === 'end') { laughEnd = Date.now() + LAUGH_TIME * 1000; awardsOn = false; recordGame(st); }
     if (st.phase !== 'lobby') { rest = null; stopAwards(); }
     if (nube && st.phase === 'answer' && st.question) { const h = store.get('hist', []).filter(t => t !== st.question.q); h.push(st.question.q); store.set('hist', h.slice(-QUESTIONS.length)); }
+    if (st.phase === 'answer') SON.toca('pregunta');
+    if (st.phase === 'vote') SON.toca('votar');
+    if (st.phase === 'end') SON.toca('final');
+    if (st.phase === 'results') { const r = (st.result || {})[myPid]; SON.toca(r && r.point ? 'ceporro' : 'salvao'); }
     if (st.phase === 'answer' || st.phase === 'end') buzz(st.phase === 'end' ? [200, 100, 200, 100, 400] : 80);
   }
   render(changed);
 }
 
-function pRow(p, extra = '') {
-  return `<div class="p ${p.connected ? '' : 'off'}"><span class="av">${avHtml(p.avatar)}</span>
-    <span class="nm ${p.id === myPid ? 'me' : ''}">${esc(p.name)}${p.host ? ' <span class="crown">👑</span>' : ''}</span>${extra}</div>`;
+function pRow(p, extra = '', cls = '') {
+  return `<div class="p ${p.connected ? '' : 'off'} ${cls}"><span class="av">${avHtml(p.avatar)}</span>
+    <span class="nm ${p.id === myPid ? 'me' : ''}">${esc(p.name)}${p.host ? ' <span class="crown">' + ic('boina') + '</span>' : ''}</span>${extra}</div>`;
 }
 function qHtml() {
   const c = CATS[S.question.c];
-  return { html: `<small>${c.ico} ${esc(c.n)}</small>${esc(S.question.q)}`, col: c.col };
+  return { html: `<small>${ic(c.ico)} ${esc(c.n)}</small>${esc(S.question.q)}`, col: c.col };
 }
 function setQ(el) { const q = qHtml(); el.innerHTML = q.html; el.style.background = q.col; }
 
@@ -301,8 +306,8 @@ function render(changed) {
       $('#lobby-n').textContent = S.players.length;
       $('#lobby-players').classList.toggle('dos', S.players.length > 3);
       $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('') + (dentro < 3 ? '<p class="sala-faltan">Mejor con 3 o más. ¡Que venga gente!</p>' : '');
-      const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => CATS[c].ico + ' ' + CATS[c].n).join(', ');
-      $('#lobby-cfg').innerHTML = `<span>🐴 Pierde quien llegue a <b>${S.settings.target}</b> puntos</span><span>⏱️ <b>${S.settings.time} s</b> por pregunta</span><span>${esc(catTxt)}</span>`;
+      const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => ic(CATS[c].ico) + ' ' + esc(CATS[c].n)).join(', ');
+      $('#lobby-cfg').innerHTML = `<span>${ic('burro')} Pierde quien llegue a <b>${S.settings.target}</b> puntos</span><span>${ic('reloj')} <b>${S.settings.time} s</b> por pregunta</span><span>${catTxt}</span>`;
       $('#b-start').disabled = dentro < 2;
       fitSala(); setTimeout(fitSala, 120);   // otra vez cuando la letra ya está asentada
       break;
@@ -314,7 +319,7 @@ function render(changed) {
         show('answer');
         const c = CATS[S.question.c];
         $('#qbar').style.background = c.col;
-        $('#q-cat').textContent = c.ico + ' ' + c.n;
+        $('#q-cat').innerHTML = ic(c.ico) + ' ' + esc(c.n);
         $('#q-text').textContent = S.question.q;
         requestAnimationFrame(resizePad);
       }
@@ -324,32 +329,30 @@ function render(changed) {
       const votao = votedRound === S.round || (meP && meP.voted);
       if (!inRound || votao || answers.round !== S.round) { showWait(inRound && votao ? '¡Votao!' : 'Esperando votos…'); break; }
       show('vote');
-      setQ($('#vote-q'));
+      const vc = CATS[S.question.c];
+      $('#vote-preg').style.setProperty('--col', vc.col); $('#vote-preg').classList.toggle('larga', S.question.q.length > 62);
+      $('#vote-cat').innerHTML = ic(vc.ico) + `<span>${esc(vc.n)}</span>`; $('#vote-q').textContent = S.question.q;
       $('#vote-grid').innerHTML = answers.list.map(a => {
         const p = playerById(a.id), mine = a.id === myPid;
         return `<div class="ans ${mine ? 'mine' : ''} ${picks.has(a.id) ? 'picked' : ''}" data-id="${esc(a.id)}">
-          ${a.img ? `<img src="${a.img}" alt="">` : `<div class="blank">🤐<br>No ha contestao</div>`}
+          ${a.img ? `<img src="${a.img}" alt="">` : `<div class="blank">${ic('callao')}No ha contestao</div>`}
           <div class="who">${avHtml(p.avatar, 'avs')}<span>${mine ? 'Tu respuesta' : esc(p.name)}</span></div>
           <div class="stamp">¡CEPORRO!</div></div>`;
       }).join('');
+      if (changed) $('#vote-grid').scrollTop = 0;
+      rieles();
       break;
     }
     case 'results': case 'end': {
-      const grid = answers.round === S.round ? answers.list.map(a => {
-        const p = playerById(a.id), r = (S.result || {})[a.id] || {};
-        return `<div class="ans ${r.point ? 'point' : 'safe'}">
-          ${a.img ? `<img src="${a.img}" alt="">` : `<div class="blank">🤐<br>No ha contestao</div>`}
-          <span class="votes">${r.blank ? 'en blanco' : r.n + '/' + r.voters}</span>
-          <div class="who">${avHtml(p.avatar, 'avs')}<span>${esc(p.name)}</span></div>
-          <div class="stamp">+1 CEPORRO</div></div>`;
-      }).join('') : '';
       const sorted = [...S.players].sort((a, b) => b.score - a.score);
       const score = sorted.map(p => pRow(p, `<span class="bar"><i style="width:${Math.min(100, p.score / S.settings.target * 100)}%"></i></span><span class="pts">${p.score}</span>`)).join('');
       if (S.phase === 'results') {
         show('results');
-        setQ($('#res-q'));
-        $('#res-grid').innerHTML = grid;
-        $('#res-score').innerHTML = score;
+        // Las pizarras ya se han visto al votar: aquí solo la cuenta, con los que acaban de picar señalaos
+        const res = S.result || {}, picaos = S.players.filter(p => res[p.id] && res[p.id].point);
+        $('#res-score').innerHTML = (picaos.length ? '' : '<p class="rc-nadie">¡Anda! Esta vez no ha picao nadie.</p>') + sorted.map(p => { const r = res[p.id];
+          return pRow(p, `<span class="rvn">${!r ? '' : r.blank ? 'en blanco' : r.n + '/' + r.voters}</span><span class="rv">${r && r.point ? '+1' : ''}</span><span class="pts">${p.score}</span>`, r && r.point ? 'mal' : ''); }).join('');
+        $('#res-score').classList.toggle('dos', S.players.length > 3); $('#res-score').classList.toggle('nuevo', !!changed); if (changed) $('#res-score').scrollTop = 0; rieles();
       } else {
         show('end');
         $('#end-loser').innerHTML = (S.loser || []).map(id => { const p = playerById(id); return `<div>${avHtml(p.avatar, 'big-av')}${esc(p.name)}</div>`; }).join('');
@@ -364,7 +367,7 @@ function showWait(title) {
   $('#wait-title').textContent = title;
   setQ($('#wait-q'));
   const k = S.phase === 'answer' ? 'answered' : 'voted';
-  $('#wait-players').innerHTML = S.players.filter(p => p.inRound).map(p => pRow(p, `<span class="st">${p[k] ? '✅ listo' : '⏳'}</span>`)).join('');
+  $('#wait-players').innerHTML = S.players.filter(p => p.inRound).map(p => pRow(p, `<span class="st">${p[k] ? ic('listo') + ' listo' : ic('arena')}</span>`)).join('');
 }
 
 /* ===================== PANTALLAS ===================== */
@@ -378,7 +381,8 @@ function show(id) {
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
 }
-function overlay(text, buttons) {
+function overlay(text, buttons, icono) {
+  $('#ov-ic').innerHTML = icono ? ic(icono) : '';
   $('#ov-text').textContent = text;
   const b = $('#ov-btns'); b.innerHTML = '';
   buttons.forEach(([label, fn], i) => { const el = document.createElement('button'); el.textContent = label; if (i === 0) el.className = 'big'; el.onclick = fn; b.appendChild(el); });
@@ -417,7 +421,7 @@ window.onBack = function () {
 /* ===================== INICIO ===================== */
 function renderAvatars() {
   $('#avatars').innerHTML = AVATARS.map(a => `<button class="avcard ${a.id === me.avatar ? 'sel' : ''}" data-a="${a.id}">
-    <img src="${a.img}" alt=""><span class="avname">${esc(a.n)}</span><i class="check">✔</i></button>`).join('');
+    <img src="${a.img}" alt=""><span class="avname">${esc(a.n)}</span><i class="check">✓</i></button>`).join('');
 }
 $('#avatars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; me.avatar = b.dataset.a; store.set('avatar', me.avatar);
   document.querySelectorAll('#avatars button').forEach(x => x.classList.toggle('sel', x === b)); });
@@ -433,6 +437,23 @@ $('#av-track').addEventListener('pointerdown', e => {
   const go = ev => { const r = t.getBoundingClientRect(); g.scrollTop = (ev.clientY - r.top - th.offsetHeight / 2) / (r.height - th.offsetHeight) * (g.scrollHeight - g.clientHeight); };
   t.setPointerCapture(e.pointerId); go(e); t.onpointermove = go;
   t.onpointerup = t.onpointercancel = () => { t.onpointermove = null; };
+});
+/* Lo mismo para las listas de votar y de resultados: <div lista></div><i class="riel"><b></b></i> */
+function rieles() {
+  document.querySelectorAll('.riel').forEach(t => {
+    const g = t.previousElementSibling, th = t.firstElementChild, max = g.scrollHeight - g.clientHeight;
+    t.classList.toggle('nada', max < 4);
+    th.style.top = (max > 0 ? g.scrollTop / max : 0) * (t.clientHeight - th.offsetHeight) + 'px';
+  });
+}
+document.querySelectorAll('.riel').forEach(t => {
+  const g = t.previousElementSibling, th = t.firstElementChild;
+  g.addEventListener('scroll', rieles, { passive: true });
+  t.addEventListener('pointerdown', e => {
+    const go = ev => { const r = t.getBoundingClientRect(); g.scrollTop = (ev.clientY - r.top - th.offsetHeight / 2) / (r.height - th.offsetHeight) * (g.scrollHeight - g.clientHeight); };
+    t.setPointerCapture(e.pointerId); go(e); t.onpointermove = go;
+    t.onpointerup = t.onpointercancel = () => { t.onpointermove = null; };
+  });
 });
 $('#av-back').onclick = () => window.onBack();
 /* Al escribir, el campo sube arriba del todo para que el teclado no lo tape */
@@ -497,24 +518,26 @@ async function crearNube(room) {
   const code = await Nube.crear({ key: me.key, room, settings: { target: settings.target, time: settings.time, cats: playCats() }, hist: store.get('hist', []) });
   creando = false;
   if (code) unirNube(code);
-  else overlay('No se ha podido montar el alboroque por internet 😕\nMira si tienes conexión y prueba otra vez.', [['Vale', hideOverlay]]);
+  else overlay('No se ha podido montar el alboroque por internet\nMira si tienes conexión y prueba otra vez.', [['Vale', hideOverlay]]);
 }
 $('#b-code').onclick = () => { const c = limpiaCodigo($('#in-code').value); if (c) unirNube(c); else toast('El código es una palabra y tres números, tipo AJO-472'); };
 $('#in-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); $('#b-code').click(); } });
 $('#b-share').onclick = async () => {
-  const url = Nube.enlace(), text = '¡Vente al alboroque «' + S.room + '»! Código ' + Nube.code + ' 🐴 ' + url;
+  const url = Nube.enlace(), text = '¡Vente al alboroque «' + S.room + '»! Código ' + Nube.code + ': ' + url;
   if (window.Android && Android.share) { Android.share(text); return; }
   if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} return; }
   try { await navigator.clipboard.writeText(text); toast('Enlace copiado. ¡Mándalo!'); } catch (e) { toast('Código: ' + Nube.code); }
 };
 /* ----- reacciones (solo por internet: en persona ya os oís) ----- */
-$('#reac').innerHTML = REAC.map(e => `<button data-e="${e}">${e}</button>`).join('');
+$('#reac').innerHTML = REAC.map(e => `<button data-e="${e}" aria-label="${REACCION[e].t}">${REACCION[e].h}</button>`).join('');
 $('#reac').onclick = e => { const b = e.target.closest('button'); if (b) Nube.send({ t: 'reac', e: b.dataset.e }); };
 function onReac(m) {
   if (!S || !REAC.includes(m.e) || document.querySelectorAll('.reac-vuela').length > 25) return;
   const d = document.createElement('div');
   d.className = 'reac-vuela'; d.style.left = 8 + Math.random() * 74 + '%';
-  d.innerHTML = `<b>${m.e}</b><span>${esc(playerById(m.pid).name)}</span>`;
+  const p = playerById(m.pid), r = REACCION[m.e];
+  d.innerHTML = `<div class="rv-globo">${r.h}<b>${r.t}</b></div>${avHtml(p.avatar, 'rv-av')}<span>${esc(p.name)}</span>`;
+  SON.toca(m.e);
   document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
 }
 $('#b-create').onclick = () => { if (needName()) return; $('#in-room').value = 'Casa de ' + me.name; renderSettings(); show('create'); };
@@ -522,7 +545,7 @@ $('#b-join').onclick = () => { if (needName()) return; if (nube && !$('#in-code'
 
 /* ----- ajustes ----- */
 $('#pref-sound').checked = prefs.sound; $('#pref-vib').checked = prefs.vib;
-$('#pref-sound').onchange = e => { prefs.sound = e.target.checked; store.set('prefs', prefs); if (prefs.sound) beep(880, 0.1); };
+$('#pref-sound').onchange = e => { prefs.sound = e.target.checked; store.set('prefs', prefs); SON.toca('salvao'); };
 $('#pref-vib').onchange = e => { prefs.vib = e.target.checked; store.set('prefs', prefs); buzz(80); };
 $('#b-reset-rank').onclick = () => overlay('¿Borrar todo el ranking de este móvil?', [['Sí, borrar', () => { store.set('rank', {}); renderRanking(); hideOverlay(); toast('Ranking borrado'); }], ['No', hideOverlay]]);
 
@@ -542,7 +565,7 @@ function recordGame(st) {
 }
 function renderRanking() {
   const r = Object.entries(store.get('rank', {})).sort((a, b) => b[1].ceporro - a[1].ceporro || b[1].pts / b[1].games - a[1].pts / a[1].games);
-  $('#rank-list').innerHTML = r.length ? `<div class="rk head"><span></span><span>Jugador</span><span>🐴 Veces<br>ceporro</span><span>Partidas</span></div>` +
+  $('#rank-list').innerHTML = r.length ? `<div class="rk head"><span></span><span>Jugador</span><span>${ic('burro')} Veces<br>ceporro</span><span>Partidas</span></div>` +
     r.map(([n, x], i) => `<div class="rk"><span class="pos">${i + 1}</span><span class="who">${avHtml(x.avatar, 'avs')}${esc(n)}</span><span class="big">${x.ceporro}</span><span>${x.games}</span></div>`).join('')
     : '<p class="muted center">Todavía no hay partidas. ¡A jugar!</p>';
 }
@@ -557,7 +580,7 @@ function renderSettings() {
   $('#cats').classList.toggle('off', settings.mix);
   $('#cats').innerHTML = Object.entries(CATS).map(([k, c]) => {
     const on = !settings.mix && settings.cats.includes(k);
-    return `<button data-c="${k}" class="cr-row ${on ? 'sel' : ''}" ${settings.mix ? 'disabled' : ''}><span class="ck">${on ? '✓' : ''}</span><span class="em">${c.ico}</span><span class="tx">${esc(c.n)}</span><small>${Q[k].length}</small></button>`;
+    return `<button data-c="${k}" class="cr-row ${on ? 'sel' : ''}" ${settings.mix ? 'disabled' : ''}><span class="ck">${on ? '✓' : ''}</span><span class="em">${ic(c.ico)}</span><span class="tx">${esc(c.n)}</span><small>${Q[k].length}</small></button>`;
   }).join('');
 }
 $('#b-mix').onclick = () => {
@@ -584,8 +607,8 @@ $('#b-open').onclick = () => {
 
 function renderRooms(list) {
   const el = $('#rooms');
-  if (!list.length) { el.innerHTML = '<p class="muted">Buscando alboroques en la wifi… 📡</p>'; return; }
-  el.innerHTML = list.map(r => `<button data-ip="${esc(r.ip)}" data-port="${r.port}">🏠 ${esc(r.name)} <small>${Net.native ? esc(r.ip) : ''}</small></button>`).join('');
+  if (!list.length) { el.innerHTML = '<p class="muted">Buscando alboroques en la wifi… ' + ic('sarten') + '</p>'; return; }
+  el.innerHTML = list.map(r => `<button data-ip="${esc(r.ip)}" data-port="${r.port}">${ic('bombo')} ${esc(r.name)} <small>${Net.native ? esc(r.ip) : ''}</small></button>`).join('');
 }
 $('#rooms').onclick = e => { const b = e.target.closest('button'); if (!b) return; overlay('Conectando…', []); Net.connect(b.dataset.ip, +b.dataset.port); };
 $('#b-ip').onclick = () => { const ip = $('#in-ip').value.trim(); if (!ip) return; overlay('Conectando…', []); Net.connect(ip, 47800); };
@@ -661,9 +684,9 @@ function exportPad() {
   strokes.forEach(s => drawStroke(c, s, w, h));
   return out.toDataURL('image/png');
 }
-function submitAnswer() {
+function submitAnswer(tarde) {
   if (!S || S.phase !== 'answer' || submittedRound === S.round) return;
-  submittedRound = S.round;
+  submittedRound = S.round; if (!tarde) SON.toca('enviao');
   const img = exportPad();
   showWait('¡Enviao!');   // antes de enviar: si el anfitrión es el último, su envío ya abre la votación
   sendGame({ t: 'answer', round: S.round, img });
@@ -675,12 +698,12 @@ $('#vote-grid').onclick = e => {
   const id = card.dataset.id;
   if (id === myPid) { toast('A ti mismo no te puedes votar, ceporro'); return; }
   picks.has(id) ? picks.delete(id) : picks.add(id);
-  card.classList.toggle('picked', picks.has(id));
+  card.classList.toggle('picked', picks.has(id)); SON.toca(picks.has(id) ? 'marca' : 'desmarca');
 };
 $('#b-vote').onclick = () => submitVote();
 function submitVote() {
   if (!S || S.phase !== 'vote' || votedRound === S.round) return;
-  votedRound = S.round;
+  votedRound = S.round; SON.toca('enviao');
   const sel = [...picks];
   showWait('¡Votao!');    // igual: el voto del anfitrión puede cerrar la ronda al instante
   sendGame({ t: 'vote', round: S.round, picks: sel });
@@ -723,9 +746,8 @@ function showAwards() {
   for (const n of [3, 2, 1]) {
     const full = places[n - 1].length > 0;
     at(t, () => slot(n).classList.add('in'));
-    if (full) at(t + 480, () => { beep(n === 1 ? 160 : 200, 0.12); buzz(n === 1 ? [120, 60, 220] : 70); });
-    if (full && n > 1) at(t + 800, () => beep(n === 3 ? 520 : 660, 0.14));
-    if (n === 1) { [523, 659, 784, 1047].forEach((f, i) => at(t + 800 + i * 150, () => beep(f, i === 3 ? 0.45 : 0.13))); at(t + 700, confetti); }
+    if (full) at(t + 480, () => { SON.toca('trofeo', n); buzz(n === 1 ? [120, 60, 220] : 70); });
+    if (n === 1) { at(t + 850, () => SON.toca('jota')); at(t + 700, confetti); }
     t += full ? 1700 : 700;
   }
   at(t, () => scr.classList.add('done'));
@@ -752,18 +774,14 @@ function backToConvite() {
 function setVh() {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;   // teclado abierto
   document.documentElement.style.setProperty('--vh', window.innerHeight / 100 + 'px');
-  fitNames(); syncThumb(); fitSala(); fitFicha();
+  fitNames(); syncThumb(); rieles(); fitSala(); fitFicha();
 }
 window.addEventListener('resize', setVh); setVh();
 document.addEventListener('focusout', () => setTimeout(setVh, 300));
 
 /* ===================== RELOJ ===================== */
-let laughEnd = 0, lastBeep = -1, actx = null;
-function beep(f, d) {
-  if (!prefs.sound) return;
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = f; g.gain.value = 0.07; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) {}
-}
+let laughEnd = 0, lastBeep = -1;
+SON.si(() => prefs.sound);
 function buzz(p) { if (!prefs.vib) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 setInterval(() => {
   if (!S) return;
@@ -771,9 +789,9 @@ setInterval(() => {
   if (S.phase === 'answer') {
     const t = $('#t-answer'); t.textContent = left; t.classList.toggle('hurry', left <= 5);
     $('#t-wait').textContent = left ? `(${left} s)` : '';
-    if (left <= 5 && left > 0 && left !== lastBeep && current === 'answer') { lastBeep = left; beep(700 + (5 - left) * 120, 0.08);
+    if (left <= 5 && left > 0 && left !== lastBeep && current === 'answer') { lastBeep = left; SON.toca('tic', left);
       buzz([[90, 60, 90, 60, 160], [90, 60, 120], 110, 80, 60][left - 1]); }   // cada segundo aprieta más
-    if (left === 0 && submittedRound !== S.round && current === 'answer') { buzz(300); submitAnswer(); }
+    if (left === 0 && submittedRound !== S.round && current === 'answer') { buzz(300); SON.toca('tiempo'); submitAnswer(true); }
   } else if (S.phase === 'vote') {
     $('#t-vote').textContent = left;
     $('#t-wait').textContent = left ? `(${left} s)` : '';
@@ -795,7 +813,7 @@ function cleanNotes(t) {
 }
 function offerUpdate(u) {
   const mb = u.size ? ' (' + (u.size / 1048576).toFixed(1) + ' MB)' : '';
-  overlay('¡Hay versión nueva! 🎉\nTienes la ' + u.current + ' y ya está la ' + u.latest + mb + '.\n\n' + cleanNotes(u.notes),
+  overlay('¡Hay versión nueva!\nTienes la ' + u.current + ' y ya está la ' + u.latest + mb + '.\n\n' + cleanNotes(u.notes),
     [['Actualizar', () => startUpdate(u)], ['Más tarde', () => { store.set('skipVer', u.latest); hideOverlay(); }]]);
 }
 function startUpdate(u) {
@@ -868,11 +886,11 @@ const DOS = (() => {
     if (current === 'avatar' || current === 'mode') return { txt: LEMAS[current], solo: 1, gente: [ficha({ id: myPid, name: me.name || (avatarById(me.avatar) || {}).n || '', avatar: me.avatar, connected: true }, '')] };
     if (!S || LEMAS[current]) return { logo: 1, txt: LEMAS[current] || '' };
     if (current === 'lobby') return { grande: 1, txt: (nube && Nube.code) || S.room, medios: 1, gente: S.players.map(p => ficha(p, '')) };
-    if (S.phase === 'end') return current === 'premios' ? { logo: 1, txt: '¡Entrega de premios! 🏆' }
+    if (S.phase === 'end') return current === 'premios' ? { logo: 1, txt: '¡Entrega de premios!' }
       : { grande: 1, txt: '¡El Ceporro del Pueblo!', solo: (S.loser || []).length < 3, gente: (S.loser || []).map(id => ficha(playerById(id), '')) };
     if (!S.question) return { logo: 1, txt: '' };
     const c = CATS[S.question.c], k = S.phase === 'answer' ? 'answered' : S.phase === 'vote' ? 'voted' : '';
-    return { q: S.question.q, cat: c.ico + ' ' + c.n, col: c.col, t: k ? Math.max(0, Math.ceil((localDeadline - Date.now()) / 1000)) : null,
+    return { q: S.question.q, cat: c.n, ci: c.ico, col: c.col, t: k ? Math.max(0, Math.ceil((localDeadline - Date.now()) / 1000)) : null,
       gente: [...S.players].sort((a, b) => b.score - a.score).map(p => ficha(p, p.score, { ok: !!(k && p[k]), mas: S.phase === 'results' && !!((S.result || {})[p.id] || {}).point })) };
   }
   function repasa() {
@@ -933,6 +951,10 @@ if (Net.web || ONLINE.page) {
 }
 // Safari (y Chrome) solo dejan sonar el audio tras un toque: lo desbloqueamos al primero
 document.addEventListener('pointerdown', () => {
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
-}, { once: true, capture: true });
+  SON.arranca();
+}, { capture: true });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#reac') && !['b-send', 'b-vote'].includes(b.id)) SON.toca('toque'); });
+/* Muesca de la cámara: la app nos dice cuánto tapa para no poner letras debajo */
+function muesca(m) { for (const k of ['t', 'l', 'r']) document.documentElement.style.setProperty('--n' + k, ((m && m[k]) || 0) + 'px'); setVh(); }
+if (window.Android && Android.muesca) try { muesca(JSON.parse(Android.muesca())); } catch (e) {}
 DOS.empieza();
