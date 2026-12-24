@@ -13,12 +13,19 @@ const TITULOS = [
   { c: 'Diseño de experiencia', n: 'MOCHILO' },
   { c: '', n: 'PCM Electronics 2026' }
 ];
-/* Posturas: f = dónde cae la faja (el centro del cuerpo) a lo ancho; e = ajuste de tamaño */
+/* Posturas: f = dónde cae la faja (el centro del cuerpo) a lo ancho; e = ajuste de tamaño; s = cuánto se levanta del suelo.
+   YO = el salto (la primera es también la zancada). CORRE = la carrera, con las piernas de la primera giradas por la cadera. */
 const YO = [
-  { img: 'img/cr-yo-1.webp', f: 0.446, e: 1 },     // zancada
+  { img: 'img/cr-yo-1.webp', f: 0.446, e: 1 },     // zancada (no sale en el salto)
   { img: 'img/cr-yo-2.webp', f: 0.436, e: 1 },     // despegue
   { img: 'img/cr-yo-3.webp', f: 0.436, e: 1 },     // en el aire
   { img: 'img/cr-yo-4.webp', f: 0.37, e: 0.87 }    // aterrizaje
+];
+const CORRE = [
+  { img: 'img/cr-yo-1.webp', f: 0.446, e: 1, s: 0.07 },
+  { img: 'img/cr-corre-1.webp', f: 0.447, e: 1, s: 0.03 },
+  { img: 'img/cr-corre-2.webp', f: 0.447, e: 1, s: 0 },
+  { img: 'img/cr-corre-3.webp', f: 0.447, e: 1, s: 0 }
 ];
 /* El obstáculo es la cepa. an y al = tamaño respecto a la altura del personaje; 'largo' = pide el salto grande */
 const CEPA = 'img/cr-cepa.webp';
@@ -32,7 +39,7 @@ const OBJETOS = [
 const Creditos = (function () {
   /* Todo se mide en "alturas de personaje" (k píxeles) para que se juegue igual en cualquier pantalla */
   const VEL = 2.3, SALTO = 4.6, PESO = 11, FLOTA = 5, APRETAR = 0.38, X = 0.2;
-  const ENTRA = 1.1, QUIETO = 2, SALE = 0.9, POR_TANDA = 3;
+  const ENTRA = 1.1, QUIETO = 2, SALE = 0.9, POR_TANDA = 3, CAE = 0.2;
   const caja = document.querySelector('#s-credits'), lienzo = document.querySelector('#cr-lienzo'), g = lienzo.getContext('2d');
   const tit = document.querySelector('#cr-tit'), ayuda = document.querySelector('#cr-ayuda'), cuenta = document.querySelector('#cr-cuenta');
   let tAyuda, W = 0, H = 0, k = 100, suelo = 0, vivo = false, antes = 0, mejor = 0;
@@ -87,11 +94,11 @@ const Creditos = (function () {
         o.dado = true; golpe = 1.1; if (saltaos > mejor) { mejor = saltaos; store.set('creditos', mejor); }
         saltaos = 0; marca(); SON.toca('marca'); buzz(60); estrellas();
       }
-      if (!o.pasao && o.x + a < yo - 0.17) { o.pasao = true; if (!o.dado) { saltaos++; marca(); } }
+      if (!o.pasao && o.x + a < yo - 0.17) { o.pasao = true; if (!o.dado) { saltaos++; marca(); SON.toca('moneda'); } }
     }
     objs = objs.filter(o => o.x + anchoDe(o.t) > -0.3);
 
-    if (fase === 'entra' && tf >= ENTRA) { fase = 'quieto'; tf = 0; tit.classList.add('ya'); confeti(); SON.toca('titulo'); }
+    if (fase === 'entra' && tf >= ENTRA) { fase = 'quieto'; tf = 0; tit.classList.add('ya'); confeti(); }
     else if (fase === 'quieto' && tf >= QUIETO) { fase = 'sale'; tf = 0; quedan = POR_TANDA; hueco = 0.2; }
     else if (fase === 'sale' && tf >= SALE) { fase = 'juega'; }
     if (fase === 'sale' || fase === 'juega') {
@@ -159,12 +166,11 @@ const Creditos = (function () {
   function personaje(x) {
     g.fillStyle = 'rgba(60,30,0,.3)'; g.beginPath(); g.ellipse(x, suelo + k * 0.02, k * 0.33 * (1 - Math.min(0.5, y * 0.25)), k * 0.05, 0, 0, 7); g.fill();
     if (golpe > 0 && Math.floor(golpe * 9) % 2) return;              // parpadea al tropezar
-    /* Corriendo: empuja (2), vuela (3), alarga la zancada (1). Saltando: despegue, aire y aterrizaje */
-    const ciclo = pasos * 8.5 % 3, n = aire ? (vy > 2.9 ? 1 : vy > -2.6 || y > 0.75 ? 2 : 3) : llega < 0.13 ? 3 : [1, 2, 0][Math.floor(ciclo)];
-    const p = YO[n], im = foto(p.img); if (!im) return;
-    const bota = aire || llega < 0.13 ? 0 : Math.sin(Math.min(1, ciclo / 3) * Math.PI) * 0.07, al = im.naturalHeight / 418 * p.e * k * 1.04, an = al * im.naturalWidth / im.naturalHeight;
-    const aplasta = llega < 0.13 && !aire ? 1 - Math.sin(llega / 0.13 * Math.PI) * 0.09 : 1;
-    g.save(); g.translate(x, suelo + k * 0.03 - (y + bota) * k); g.rotate(aire ? Math.max(-0.12, Math.min(0.1, -vy * 0.03)) : 0); g.scale(2 - aplasta, aplasta);
+    /* Saltando: despegue estirado, en el aire y aterrizaje agachado, que aguanta un poco en el suelo */
+    const cae = !aire && llega < CAE, p = aire ? YO[vy > 2.4 ? 1 : vy > -2.2 ? 2 : 3] : cae ? YO[3] : CORRE[Math.floor(pasos * 13) % 4], im = foto(p.img); if (!im) return;
+    const bota = p.s || 0, al = im.naturalHeight / 418 * p.e * k * 1.04, an = al * im.naturalWidth / im.naturalHeight;
+    const aplasta = cae ? 1 - Math.sin(llega / CAE * Math.PI) * 0.12 : aire && vy > 2.4 ? 1.07 : 1;
+    g.save(); g.translate(x, suelo + k * 0.03 - (y + bota) * k); g.rotate(aire ? Math.max(-0.2, Math.min(0.1, -vy * 0.05)) : 0); g.scale(2 - aplasta, aplasta);
     g.drawImage(im, -an * p.f, -al, an, al); g.restore();
   }
   function pinta() {
@@ -191,7 +197,7 @@ const Creditos = (function () {
     for (; d > 0; d -= 1 / 60) paso(Math.min(d, 1 / 60));
     pinta(); requestAnimationFrame(tic);
   }
-  function abre() { if (vivo) return; mejor = store.get('creditos', 0) || 0; vivo = true; mide(); empieza(); [CIELO_H, CIELO_V, SOL, TIERRA, TRIGO, CAMINO, CEPA].concat(YO.map(p => p.img)).forEach(foto); antes = performance.now(); requestAnimationFrame(tic); }
+  function abre() { if (vivo) return; mejor = store.get('creditos', 0) || 0; vivo = true; mide(); empieza(); [CIELO_H, CIELO_V, SOL, TIERRA, TRIGO, CAMINO, CEPA].concat(YO.concat(CORRE).map(p => p.img)).forEach(foto); antes = performance.now(); requestAnimationFrame(tic); }
   function cierra() { if (vivo && saltaos > mejor) store.set('creditos', saltaos); vivo = apretao = false; }
 
   caja.addEventListener('pointerdown', e => { e.preventDefault(); aprieta(); });

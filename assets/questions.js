@@ -2,18 +2,19 @@
 // Categorías:
 //   sab = Sabiduría manchega (dichos, costumbres, cosas de pueblo)
 //   cul = Cultura de barra (cultura general de la de toda la vida)
-//   cal = Preguntas calientes (picantes, +18 suave)
+//   cal = Horcate caliente (picantes, +18 suave)
 //   cua = La cuadrilla (preguntas sobre los que estáis jugando)
 // Recuerda: no gana quien acierta, se salva quien piensa como la mayoría.
 const CATS = {
   sab: { n: 'Sabiduría manchega', col: '#C8860D', ico: 'espiga' },
   cul: { n: 'Cultura de barra',   col: '#5E7F1E', ico: 'jarra' },
-  cal: { n: 'Preguntas calientes', col: '#A3213A', ico: 'guindilla' },
+  cal: { n: 'Horcate caliente', col: '#A3213A', ico: 'guindilla' },
   cua: { n: 'La cuadrilla',        col: '#6B3FA0', ico: 'cuadrilla' },
 };
 
 const Q = {
 sab: [
+  '¿Qué es el ciquitraque?',
   'Di una palabra que solo entiende alguien de La Mancha.',
   '¿Qué le echas al pisto que en el pueblo de al lado te mirarían mal?',
   'Completa: «Eres más cepo que…»',

@@ -1,5 +1,5 @@
 'use strict';
-/* Sonidos del juego. No hay ficheros: se fabrican al vuelo imitando guitarra, bombo, cencerro, palillos y un burro.
+/* Sonidos del juego. Casi todos se fabrican al vuelo imitando guitarra, bombo, cencerro, palillos y un burro; los grabados están en muestras.js.
  * SON.toca('nombre', dato) — respeta el interruptor de sonido de Ajustes. */
 const SON = (function () {
   let ac = null, sal = null, activo = () => true;
@@ -62,6 +62,15 @@ const SON = (function () {
   function rebuzno(x, t, v = 0.7, veces = 2) {
     for (let i = 0; i < veces; i++) { const u = t + i * 0.72; voz(x, u, 470, 640, 0.27, v * 0.75, 1300, 2500); voz(x, u + 0.29, 250, 175, 0.38, v, 700, 1150); }
   }
+  function muestra(x, t, n, v) {                  // un sonido grabado
+    const k = 'm-' + n;
+    if (!cuerdas[k]) {
+      const s = atob(MUESTRAS[n]), l = s.length >> 1, b = x.c.createBuffer(1, l, 44100), q = b.getChannelData(0);
+      for (let i = 0; i < l; i++) { const w = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; q[i] = (w > 32767 ? w - 65536 : w) / 32768; }
+      cuerdas[k] = b;
+    }
+    const s = x.c.createBufferSource(), g = x.c.createGain(); s.buffer = cuerdas[k]; g.gain.value = v; s.connect(g); g.connect(x.o); s.start(t);
+  }
   /* ----- lo que suena en cada momento ----- */
   const LA = [110, 164.8, 220, 277.2, 329.6], MI = [82.4, 164.8, 207.7, 246.9, 329.6], RE = [146.8, 220, 293.7, 370];
   const R = {
@@ -71,8 +80,8 @@ const SON = (function () {
     tic: (x, t, n) => { palo(x, t, 0.55); palo(x, t + 0.09, 0.4, 2700); if (n <= 3) cencerro(x, t, 880 - n * 90, 0.24); if (n === 1) palo(x, t + 0.18, 0.55); },
     tiempo: (x, t) => { cencerro(x, t, 420, 0.4); cencerro(x, t + 0.2, 420, 0.4); bombo(x, t + 0.2, 0.7); },
     votar: (x, t) => { for (let i = 0; i < 7; i++) palo(x, t + i * 0.045, 0.16 + i * 0.03, 3600, 0.022); rasgueo(x, t + 0.36, RE, 0.32); },   // botella de anís y rasgueo
-    salto: (x, t) => { guitarra(x, t, 440, 0.3); guitarra(x, t + 0.06, 659.3, 0.3); },
-    titulo: (x, t) => { [440, 554.4, 659.3].forEach((f, i) => guitarra(x, t + i * 0.07, f, 0.22)); cencerro(x, t + 0.2, 880, 0.1); },
+    salto: (x, t) => muestra(x, t, 'salto', 1.2),
+    moneda: (x, t) => muestra(x, t, 'moneda', 0.5),
     marca: (x, t) => bombo(x, t, 1.4, 190),
     desmarca: (x, t) => palo(x, t, 0.8, 1100),
     ceporro: (x, t) => { bombo(x, t, 0.7); rebuzno(x, t + 0.12, 0.6, 2); },
