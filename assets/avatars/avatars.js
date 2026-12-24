@@ -32,4 +32,6 @@ const AVATARS = [
   { id: 'bocaseca-man', n: 'Bocaseca Man',       img: 'avatars/bocaseca-man.webp' },
   { id: 'simio',        n: 'El Simio',           img: 'avatars/el-simio.webp' },
   { id: 'golisnera',    n: 'La Golisnera',       img: 'avatars/la-golisnera.webp' },
+  { id: 'marlo',        n: 'Marlo',              img: 'avatars/marlo.webp' },
+  { id: 'claudio',      n: 'Claudio',            img: 'avatars/claudio.webp' },
 ];

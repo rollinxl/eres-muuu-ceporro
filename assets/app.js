@@ -381,6 +381,7 @@ function show(id) {
   if (id === 'credits') Creditos.abre(); else if (typeof Creditos !== 'undefined') Creditos.cierra();
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
+  rieles();
 }
 function overlay(text, buttons, icono) {
   $('#ov-ic').innerHTML = icono ? ic(icono) : '';
@@ -469,7 +470,7 @@ $('#b-play').onclick = $('#b-play-v').onclick = () => { closeMenu(); renderAvata
 $('#b-play2').onclick = () => { closeHowto(); renderAvatars(); show('avatar'); };
 /* ----- instrucciones: panel a pantalla completa ----- */
 const howtoOpen = () => $('#howto').classList.contains('open');
-function openHowto() { $('#howto').classList.add('open'); $('#howto').setAttribute('aria-hidden', 'false'); $('#howto .oc-body').scrollTop = 0; }
+function openHowto() { $('#howto').classList.add('open'); $('#howto').setAttribute('aria-hidden', 'false'); $('#howto .pg-lista').scrollTop = 0; rieles(); }
 function closeHowto() { $('#howto').classList.remove('open'); $('#howto').setAttribute('aria-hidden', 'true'); }
 const homeMenu = $('#home-menu');
 const closeMenu = () => homeMenu.classList.remove('open');

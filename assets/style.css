@@ -839,3 +839,33 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 .cj-ayuda{left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);width:max-content;max-width:94vw;padding:6px 14px;font-size:15px;font-weight:700;text-align:center;background:#fdeccb;border:3px solid #17100b;border-radius:14px;transition:opacity .5s} .cj-ayuda.fuera{opacity:0}
 .cj-ver{right:calc(12px + var(--sar));bottom:calc(5px + var(--sab));font-size:11px;font-weight:800;color:#17100b;background:rgba(253,236,203,.85);border-radius:7px;padding:0 6px}
 @media (orientation:portrait){.cj-tit{top:36%}.cj-ver{bottom:calc(3px + var(--sab))}.cj-ayuda{bottom:calc(26px + var(--sab))}}
+
+/* ===== v1.26 · instrucciones, ranking y ajustes en el pergamino =====
+   PARA CAMBIAR EL FONDO (campo nevado, etc.): solo hay que tocar --pg-v y --pg-h. Son los mismos dibujos de crear o unirse. */
+.pergamino{--pg-v:url(img/modo-v.webp);--pg-h:url(img/modo-h.webp);--vh100:calc(var(--vh,1vh)*100);--cinta:#f3c53d;--letra:#2a1710}
+.pergamino.rojo{--cinta:#b3122a;--letra:#fff6e0} .pergamino.verde{--cinta:#4f7413;--letra:#fff6e0}
+.screen.pergamino{padding:0;overflow:hidden;background:#b9602a}
+.offcanvas.pergamino{overflow:hidden;background:#b9602a}
+.pergamino::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 12%,#fbe3ba 12% 88%,transparent 88%);border:0 solid;border-image:var(--pg-v) 985 0 300 0 fill/93.63vw 0 28.52vw 0 stretch}
+.pg-tit{position:absolute;z-index:1;left:50%;top:34vw;transform:translateX(-50%) rotate(-1.2deg);margin:0;display:flex;align-items:center;gap:.35em;white-space:nowrap;font-size:min(6.2vw,38px);line-height:1;color:var(--letra);background:var(--cinta);border:3px solid #17100b;border-radius:12px;padding:.3em .8em .34em .55em;box-shadow:0 4px 0 #17100b;text-shadow:none;-webkit-text-stroke:0}
+.pergamino.rojo .pg-tit,.pergamino.verde .pg-tit{text-shadow:0 2px 0 #17100b}
+.pg-tit img{width:1.5em;height:1.5em;object-fit:contain;margin:-.35em 0}
+.pg-caja{position:absolute;left:14vw;right:13vw;top:calc(34vw + min(6.2vw,38px)*1.64 + 20px);bottom:max(7.5vw,calc(var(--sab) + 6px))}
+.pg-lista{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:2px 18px 8px 0}
+.pg-lista::-webkit-scrollbar{display:none}
+.pg-lista>*{flex:none}
+.pergamino .card{background:#fdf3df;border:2.5px solid #17100b;border-radius:14px;box-shadow:none;padding:12px}
+.pergamino .golden{display:flow-root}
+.pergamino .muted{color:#6b4630;font-weight:600}
+.pergamino .riel{right:0;top:2px;bottom:8px;width:9px;border:0;background:#dcb98a} .pergamino .riel b{border:0;background:#8d5a2b;width:11px;margin-left:-5.5px}
+@media (orientation:portrait) and (max-width:560px){
+  .pergamino .rules ol{padding-left:18px}
+  .pergamino .rk{grid-template-columns:13px 1fr 46px 46px;gap:3px} .pergamino .rk .who{white-space:normal;line-height:1.05;font-size:14px;gap:4px} .pergamino .rk .avs{width:23px;height:23px} .pergamino .rk.head{font-size:10px}
+  .pergamino .toggle{font-size:17px!important} .pergamino #seg-dos button{font-size:13px}
+}
+@media (orientation:landscape){
+  .pergamino::before{background:linear-gradient(transparent 18%,#fbe3ba 18% 93%,transparent 93%);border-image:var(--pg-h) 0 252 0 215 fill/0 calc(var(--vh100)*.271) 0 calc(var(--vh100)*.2312) stretch}
+  .pg-tit{top:calc(var(--vh100)*.035);font-size:calc(var(--vh100)*.068)}
+  .pg-caja{left:max(calc(var(--vh100)*.27),calc((100vw - 1000px)/2));right:max(calc(var(--vh100)*.29),calc((100vw - 1000px)/2));top:calc(var(--vh100)*.185);bottom:calc(var(--vh100)*.075)}
+  .pg-dos{display:grid;grid-template-columns:1fr 1fr;align-content:start} .pg-dos>p{grid-column:1/-1}
+}

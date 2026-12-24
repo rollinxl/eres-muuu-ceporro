@@ -57,8 +57,9 @@
 </section>
 
 <!-- AJUSTES -->
-<section id="s-settings" class="screen paper">
-  <div class="topbar"><h2><img class="ico-h" src="icons/navaja.webp" alt="">Ajustes</h2></div>
+<section id="s-settings" class="screen pergamino">
+  <h2 class="pg-tit"><img src="icons/navaja.webp" alt="">Ajustes</h2>
+  <div class="pg-caja"><div class="pg-lista pg-dos">
   <div class="card">
     <label class="toggle"><span><i data-ic="cencerro"></i> Sonido</span><input type="checkbox" id="pref-sound"></label>
     <label class="toggle"><span><i data-ic="movil"></i> Vibración</span><input type="checkbox" id="pref-vib"></label>
@@ -77,13 +78,16 @@
     <button id="b-update"><i data-ic="molino"></i> Buscar actualizaciones</button>
   </div>
   <p class="muted center">Los puntos y el tiempo de cada partida se eligen al crear el alboroque.</p>
+  </div><i class="riel"><b></b></i></div>
 </section>
 
 <!-- RANKING -->
-<section id="s-ranking" class="screen paper">
-  <div class="topbar"><h2><img class="ico-h" src="icons/queso.webp" alt="">Ranking</h2></div>
+<section id="s-ranking" class="screen pergamino rojo">
+  <h2 class="pg-tit"><img src="icons/queso.webp" alt="">Ranking</h2>
+  <div class="pg-caja"><div class="pg-lista">
   <p class="muted center">Los más ceporros de las partidas jugadas en este móvil</p>
   <div class="card"><div id="rank-list" class="rank"></div></div>
+  </div><i class="riel"><b></b></i></div>
 </section>
 
 <!-- CRÉDITOS -->
@@ -92,7 +96,7 @@
   <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
   <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
   <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
-  <small class="cj-ver">Versión 1.25</small>
+  <small class="cj-ver">Versión 1.26</small>
 </section>
 
 <!-- CREAR -->
@@ -218,10 +222,10 @@
 </section>
 
 <!-- INSTRUCCIONES (panel a pantalla completa) -->
-<div id="howto" class="offcanvas" aria-hidden="true">
+<div id="howto" class="offcanvas pergamino verde" aria-hidden="true">
   <button class="oc-close" id="b-howto-close" aria-label="Cerrar">✕</button>
-  <div class="oc-body">
-    <img class="ico-big" src="icons/garrota.webp" alt=""><div class="ribbon green">¿CÓMO SE JUEGA?</div>
+  <h2 class="pg-tit"><img src="icons/garrota.webp" alt="">¿Cómo se juega?</h2>
+  <div class="pg-caja"><div class="pg-lista">
     <div class="card rules">
       <p class="golden"><i data-ic="oveja"></i> Aquí no gana el más listo: <b>se salva el que piensa como la mayoría.</b></p>
       <ol>
@@ -234,8 +238,7 @@
       </ol>
     </div>
     <button class="cta small" id="b-play2">¡A JUGAR!</button>
-  
-  </div>
+  </div><i class="riel"><b></b></i></div>
 </div>
 
 <button id="web-back" class="web-back" aria-label="Atrás"><i data-ic="atras"></i></button>
