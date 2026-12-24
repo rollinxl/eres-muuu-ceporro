@@ -378,6 +378,7 @@ function show(id) {
   current = id;
   document.body.dataset.screen = id;
   document.body.classList.toggle('reac-on', nube && !!S && ['wait', 'results', 'end', 'premios'].includes(id));
+  if (id === 'credits') Creditos.abre(); else if (typeof Creditos !== 'undefined') Creditos.cierra();
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
 }

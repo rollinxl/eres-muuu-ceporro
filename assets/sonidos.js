@@ -71,6 +71,8 @@ const SON = (function () {
     tic: (x, t, n) => { palo(x, t, 0.55); palo(x, t + 0.09, 0.4, 2700); if (n <= 3) cencerro(x, t, 880 - n * 90, 0.24); if (n === 1) palo(x, t + 0.18, 0.55); },
     tiempo: (x, t) => { cencerro(x, t, 420, 0.4); cencerro(x, t + 0.2, 420, 0.4); bombo(x, t + 0.2, 0.7); },
     votar: (x, t) => { for (let i = 0; i < 7; i++) palo(x, t + i * 0.045, 0.16 + i * 0.03, 3600, 0.022); rasgueo(x, t + 0.36, RE, 0.32); },   // botella de anís y rasgueo
+    salto: (x, t) => { guitarra(x, t, 440, 0.3); guitarra(x, t + 0.06, 659.3, 0.3); },
+    titulo: (x, t) => { [440, 554.4, 659.3].forEach((f, i) => guitarra(x, t + i * 0.07, f, 0.22)); cencerro(x, t + 0.2, 880, 0.1); },
     marca: (x, t) => bombo(x, t, 1.4, 190),
     desmarca: (x, t) => palo(x, t, 0.8, 1100),
     ceporro: (x, t) => { bombo(x, t, 0.7); rebuzno(x, t + 0.12, 0.6, 2); },

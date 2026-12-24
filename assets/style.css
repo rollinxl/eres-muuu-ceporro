@@ -815,3 +815,27 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 @media (orientation: landscape) and (max-height:350px){ .voto .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} .voto .ans .avs{width:24px;height:24px} .voto .ans .who{padding:1px 6px} }
 @media (min-width:700px) and (min-height:700px){ .resu .p{font-size:24px;gap:12px} .resu .p .av{width:60px;height:60px} .resu .pts{font-size:30px} .resu .rvn{font-size:17px} .resu .plist,.resu .plist.dos{row-gap:12px} .voto .ans .avs{width:44px;height:44px} .voto .ans .who{font-size:19px} .rs-espera{font-size:20px} }
 @media (orientation: landscape) and (max-height:350px){ .voto .ans .blank{font-size:12px;align-content:center;padding:2px} .voto .ans .blank .ic{width:36px;margin-bottom:1px} }
+
+/* ===== créditos jugables ===== */
+.screen.jugables{padding:0;gap:0;overflow:hidden;touch-action:none;background:#8fd0ee;cursor:pointer;-webkit-touch-callout:none}
+.jugables>*{position:absolute;pointer-events:none;margin:0}
+#cr-lienzo{inset:0;width:100%;height:100%}
+/* Título de feria: letras gordas de madera, cinta roja con el cargo y rayos de sol girando detrás */
+.cj-tit{left:50%;top:35%;--t:min(15.5vw,21vh,132px);width:max-content;max-width:96vw;text-align:center;visibility:hidden;will-change:transform}
+.cj-tit u{position:absolute;left:50%;top:50%;width:calc(var(--t)*6.4);height:calc(var(--t)*6.4);margin:calc(var(--t)*-3.2);border-radius:50%;opacity:0;background:repeating-conic-gradient(rgba(255,236,150,.95) 0 9deg,rgba(255,236,150,0) 9deg 20deg);-webkit-mask:radial-gradient(#000 18%,transparent 68%);mask:radial-gradient(#000 18%,transparent 68%);transition:opacity .3s;will-change:transform}
+.cj-tit.ya u{opacity:.85;animation:cj-gira 14s linear infinite}
+.cj-tit small{position:relative;display:inline-block;margin-bottom:calc(var(--t)*-.03);padding:.28em 1.5em .34em;font-size:max(15px,calc(var(--t)*.27));font-weight:900;line-height:1.1;color:#fff6e0;background:#bf0d22;border:solid #17100b;border-width:3px 0;transform:rotate(-2.5deg);z-index:1;
+  clip-path:polygon(0 0,100% 0,calc(100% - .75em) 50%,100% 100%,0 100%,.75em 50%);text-shadow:0 2px 0 rgba(23,16,11,.55)}
+.cj-tit small:empty{display:none}
+.cj-tit b{position:relative;display:block;font-family:"Arial Black",Impact,sans-serif;font-weight:900;font-size:var(--t);line-height:1;padding:.04em .16em .16em;text-wrap:balance}
+.cj-tit b span{display:inline-block;white-space:nowrap}
+.cj-tit b i{display:inline-block;font-style:normal;color:#ffc91f;-webkit-text-stroke:calc(var(--t)*.13) #17100b;paint-order:stroke fill;text-shadow:0 .06em 0 #8f0a19;transform:translateY(calc(sin(var(--i)*1.1)*.03em)) rotate(calc(cos(var(--i)*2.3)*4deg))}
+.cj-tit b i:nth-child(3n+2){color:#ff9a1f} .cj-tit b i:nth-child(3n){color:#fff1c4}
+.cj-tit.ya b i{animation:cj-bota .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*55ms) 2}
+.cj-tit.fin{--t:min(11.5vw,17vh,104px)} .cj-tit.fin b span:first-child i{color:#ff5a4d} .cj-tit.fin b span:last-child{display:block;font-size:1.25em}
+@keyframes cj-gira{to{transform:rotate(360deg)}}
+@keyframes cj-bota{0%,100%{transform:none}40%{transform:translateY(-.2em) scale(1.1,1.14) rotate(-4deg)}}
+.cj-cuenta{right:calc(12px + var(--sar));top:calc(10px + var(--sat));padding:4px 14px;font-weight:900;font-size:18px;background:#fdeccb;border:3px solid #17100b;border-radius:14px}
+.cj-ayuda{left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);width:max-content;max-width:94vw;padding:6px 14px;font-size:15px;font-weight:700;text-align:center;background:#fdeccb;border:3px solid #17100b;border-radius:14px;transition:opacity .5s} .cj-ayuda.fuera{opacity:0}
+.cj-ver{right:calc(12px + var(--sar));bottom:calc(5px + var(--sab));font-size:11px;font-weight:800;color:#17100b;background:rgba(253,236,203,.85);border-radius:7px;padding:0 6px}
+@media (orientation:portrait){.cj-tit{top:36%}.cj-ver{bottom:calc(3px + var(--sab))}.cj-ayuda{bottom:calc(26px + var(--sab))}}

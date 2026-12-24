@@ -87,15 +87,12 @@
 </section>
 
 <!-- CRÉDITOS -->
-<section id="s-credits" class="screen paper">
-  <div class="topbar"><h2><img class="ico-h" src="icons/oveja.webp" alt="">Créditos</h2></div>
-  <div class="card rules">
-    <p><b>¡Eres muuu Ceporro!</b> · Versión manchega</p>
-    <p>Un juego de fiesta pa' jugar con la cuadrilla, cada uno con su móvil.</p>
-    <p class="credit-big">Ideado, producido y mezclado por<br><b>MOCHILO</b></p>
-    <p>Preguntas escritas en La Mancha, con mucho vino y poca vergüenza.</p>
-    <p class="muted">Versión 1.23</p>
-  </div>
+<section id="s-credits" class="screen jugables" aria-label="Créditos">
+  <canvas id="cr-lienzo"></canvas>
+  <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
+  <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
+  <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
+  <small class="cj-ver">Versión 1.24</small>
 </section>
 
 <!-- CREAR -->
@@ -255,5 +252,6 @@
 <script src="sonidos.js"></script>
 <script src="reacciones.js"></script>
 <script src="app.js"></script>
+<script src="creditos.js"></script>
 </body>
 </html>
