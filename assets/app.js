@@ -609,11 +609,13 @@ $('#b-open').onclick = () => {
 
 function renderRooms(list) {
   const el = $('#rooms');
-  if (!list.length) { el.innerHTML = '<p class="muted">Buscando alboroques en la wifi… ' + ic('sarten') + '</p>'; return; }
-  el.innerHTML = list.map(r => `<button data-ip="${esc(r.ip)}" data-port="${r.port}">${ic('bombo')} ${esc(r.name)} <small>${Net.native ? esc(r.ip) : ''}</small></button>`).join('');
+  if (!list.length) { el.innerHTML = '<p class="muted">Buscando alboroques en la wifi… ' + ic('sarten') + '</p>'; rieles(); return; }
+  el.innerHTML = list.map(r => `<button data-ip="${esc(r.ip)}" data-port="${r.port}">${ic('bombo')} <b>${esc(r.name)}</b> <small>${Net.native ? esc(r.ip) : ''}</small></button>`).join('');
+  rieles();
 }
 $('#rooms').onclick = e => { const b = e.target.closest('button'); if (!b) return; overlay('Conectando…', []); Net.connect(b.dataset.ip, +b.dataset.port); };
 $('#b-ip').onclick = () => { const ip = $('#in-ip').value.trim(); if (!ip) return; overlay('Conectando…', []); Net.connect(ip, 47800); };
+$('#in-ip').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); $('#b-ip').click(); } });
 
 $('#b-start').onclick = () => sendGame({ t: 'start' });
 $('#b-next').onclick = () => sendGame({ t: 'start' });

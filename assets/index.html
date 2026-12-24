@@ -96,7 +96,7 @@
   <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
   <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
   <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
-  <small class="cj-ver">Versión 1.26</small>
+  <small class="cj-ver">Versión 1.27</small>
 </section>
 
 <!-- CREAR -->
@@ -113,24 +113,27 @@
 </section>
 
 <!-- UNIRSE -->
-<section id="s-join" class="screen">
-  <h2><img class="ico-h" src="icons/botijo.webp" alt="">Únete al convite</h2>
-  <div id="join-nube" class="hidden">
-    <div class="card">
-      <label for="in-code">Código del alboroque</label>
-      <div class="row"><input id="in-code" class="codigo" maxlength="14" placeholder="AJO-472" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="b-code">Entrar</button></div>
+<section id="s-join" class="screen pergamino verde unete">
+  <img class="un-logo" src="img/logo.webp" alt="">
+  <h2 class="pg-tit"><img class="un-v" src="icons/botijo.webp" alt=""><img class="un-h" src="icons/garrota.webp" alt="">Únete al convite</h2>
+  <div id="join-nube" class="un-caja hidden">
+    <div class="un-panel un-pide">
+      <label for="in-code"><img src="icons/radio.webp" alt=""><b>Código del alboroque</b></label>
+      <input id="in-code" class="codigo flota" maxlength="14" placeholder="AJO-472" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button id="b-code" class="un-entrar">Entrar</button>
+      <p>Te lo pasa quien haya montado el alboroque.</p>
     </div>
-    <p class="muted center">Te lo pasa quien haya montado el alboroque.</p>
   </div>
-  <div id="join-wifi">
-  <p class="muted center">Alboroques montaos en esta wifi:</p>
-  <div class="card">
-    <div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… <i data-ic="sarten"></i></p></div>
-  </div>
-  <div class="card">
-    <label>¿No sale? Escribe la IP del anfitrión</label>
-    <div class="row"><input id="in-ip" placeholder="192.168.1.23" inputmode="decimal"><button id="b-ip">Entrar</button></div>
-  </div>
+  <div id="join-wifi" class="un-caja">
+    <div class="un-panel un-salas">
+      <p class="un-rot"><img src="icons/oveja.webp" alt="">Alboroques montaos en esta wifi</p>
+      <div class="un-lista"><div id="rooms" class="rooms"><p class="muted">Buscando alboroques en la wifi… <i data-ic="sarten"></i></p></div><i class="riel"><b></b></i></div>
+    </div>
+    <div class="un-panel un-pide">
+      <label for="in-ip"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M4 14a29 29 0 0 1 40 0M11 21.5a19 19 0 0 1 26 0" fill="none" stroke="#c20f16" stroke-width="5.5" stroke-linecap="round"/><path d="M17.5 28a9 9 0 0 1 13 0" fill="none" stroke="#c20f16" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="32.5" r="3.3" fill="#c20f16"/></svg><b>¿No sale?</b> <span>Escribe la IP del anfitrión</span></label>
+      <input id="in-ip" class="flota" placeholder="192.168.1.23" inputmode="decimal" autocomplete="off">
+      <button id="b-ip" class="un-entrar">Entrar</button>
+    </div>
   </div>
 </section>
 
