@@ -340,14 +340,14 @@ function render(changed) {
       const sorted = [...S.players].sort((a, b) => b.score - a.score);
       const score = sorted.map(p => pRow(p, `<span class="bar"><i style="width:${Math.min(100, p.score / S.settings.target * 100)}%"></i></span><span class="pts">${p.score}</span>`)).join('');
       if (S.phase === 'results') {
-        show('results');
+        show('results'); ponBuena('res-buena', changed);
         // Las pizarras ya se han visto al votar: aquí solo la cuenta, con los que acaban de picar señalaos
         const res = S.result || {}, picaos = S.players.filter(p => res[p.id] && res[p.id].point);
         $('#res-score').innerHTML = (picaos.length ? '' : '<p class="rc-nadie">¡Anda! Esta vez no ha picao nadie.</p>') + sorted.map(p => { const r = res[p.id];
           return pRow(p, `<span class="rvn">${!r ? '' : r.blank ? 'en blanco' : r.n + '/' + r.voters}</span><span class="rv">${r && r.point ? '+1' : ''}</span><span class="pts">${p.score}</span>`, r && r.point ? 'mal' : ''); }).join('');
         $('#res-score').classList.toggle('dos', S.players.length > 3); $('#res-score').classList.toggle('nuevo', !!changed); if (changed) $('#res-score').scrollTop = 0; rieles();
       } else {
-        show('end');
+        show('end'); ponBuena('end-buena', changed);
         $('#end-loser').innerHTML = (S.loser || []).map(id => { const p = playerById(id); return `<div>${avHtml(p.avatar, 'big-av')}${esc(p.name)}</div>`; }).join('');
         $('#end-score').innerHTML = score;
       }
@@ -359,6 +359,13 @@ function ponPreg(caja, cat, txt) {   // la pregunta en su cartel: votar y espera
   const c = CATS[S.question.c], e = $('#' + caja);
   e.style.setProperty('--col', c.col); e.classList.toggle('larga', S.question.q.length > 62);
   $('#' + cat).innerHTML = ic(c.ico) + `<span>${esc(c.n)}</span>`; $('#' + txt).textContent = S.question.q;
+}
+function ponBuena(id, nueva) {   // en Cultura de barra, la respuesta correcta: solo por saberla, no cambia los puntos
+  const e = $('#' + id), r = S.question && RESPUESTAS[S.question.q];
+  e.hidden = !r;
+  if (!r) return;
+  e.innerHTML = `<small>${esc(S.question.q)}</small><span>${ic('listo')} <i>La buena:</i> <b>${esc(r)}</b></span>`;
+  if (nueva) { e.classList.remove('sale'); void e.offsetWidth; e.classList.add('sale'); }
 }
 function showWait(title) {
   show('wait');

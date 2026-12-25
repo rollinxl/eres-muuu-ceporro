@@ -938,3 +938,14 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
   .es-ya{padding:5px 18px;font-size:15px;margin-bottom:3px}
 }
 @media (min-width:700px) and (min-height:700px){ .espera .p{font-size:22px} .espera .p .av{width:56px;height:56px} .espera .p .st{font-size:18px} .es-ya{font-size:20px} }
+
+/* ===== v1.29: la respuesta buena de Cultura de barra ===== */
+.buena{flex:none;box-sizing:border-box;max-width:min(94vw,760px);padding:6px 18px 7px;background:#4e7a1c;color:#fff6e0;border:3px solid #17100b;border-radius:16px;box-shadow:0 4px 0 #17100b;text-align:center;line-height:1.15;position:relative;z-index:1}
+.buena[hidden]{display:none}
+.buena small{display:block;font-size:12.5px;font-weight:700;opacity:.92;margin-bottom:2px}
+.buena span{font-size:19px;font-weight:800} .buena i{font-style:normal;color:#ffd95a} .buena b{font-weight:900}
+.buena.sale{animation:buena .5s .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes buena{from{transform:rotateX(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+#s-end .buena{margin:4px auto 8px}
+@media (min-width:700px) and (min-height:700px){ .buena small{font-size:17px} .buena span{font-size:28px} }
+@media (orientation:landscape) and (max-height:480px){ .buena{padding:3px 16px 4px;border-radius:13px} .buena small{display:none} .buena span{font-size:17px} .buena .ic{width:18px;height:18px} #s-end .buena{margin:0 auto 4px} }
