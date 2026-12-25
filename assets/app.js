@@ -284,11 +284,6 @@ function pRow(p, extra = '', cls = '') {
   return `<div class="p ${p.connected ? '' : 'off'} ${cls}"><span class="av">${avHtml(p.avatar)}</span>
     <span class="nm ${p.id === myPid ? 'me' : ''}">${esc(p.name)}${p.host ? ' <span class="crown">' + ic('boina') + '</span>' : ''}</span>${extra}</div>`;
 }
-function qHtml() {
-  const c = CATS[S.question.c];
-  return { html: `<small>${ic(c.ico)} ${esc(c.n)}</small>${esc(S.question.q)}`, col: c.col };
-}
-function setQ(el) { const q = qHtml(); el.innerHTML = q.html; el.style.background = q.col; }
 
 function render(changed) {
   if (!S) return;
@@ -329,9 +324,7 @@ function render(changed) {
       const votao = votedRound === S.round || (meP && meP.voted);
       if (!inRound || votao || answers.round !== S.round) { showWait(inRound && votao ? '¡Votao!' : 'Esperando votos…'); break; }
       show('vote');
-      const vc = CATS[S.question.c];
-      $('#vote-preg').style.setProperty('--col', vc.col); $('#vote-preg').classList.toggle('larga', S.question.q.length > 62);
-      $('#vote-cat').innerHTML = ic(vc.ico) + `<span>${esc(vc.n)}</span>`; $('#vote-q').textContent = S.question.q;
+      ponPreg('vote-preg', 'vote-cat', 'vote-q');
       $('#vote-grid').innerHTML = answers.list.map(a => {
         const p = playerById(a.id), mine = a.id === myPid;
         return `<div class="ans ${mine ? 'mine' : ''} ${picks.has(a.id) ? 'picked' : ''}" data-id="${esc(a.id)}">
@@ -362,12 +355,20 @@ function render(changed) {
     }
   }
 }
+function ponPreg(caja, cat, txt) {   // la pregunta en su cartel: votar y esperar
+  const c = CATS[S.question.c], e = $('#' + caja);
+  e.style.setProperty('--col', c.col); e.classList.toggle('larga', S.question.q.length > 62);
+  $('#' + cat).innerHTML = ic(c.ico) + `<span>${esc(c.n)}</span>`; $('#' + txt).textContent = S.question.q;
+}
 function showWait(title) {
   show('wait');
-  $('#wait-title').textContent = title;
-  setQ($('#wait-q'));
+  $('#wait-title').textContent = title; $('#wait-title').dataset.t = title === '¡Enviao!' ? 'env' : title === '¡Votao!' ? 'vot' : '';
+  ponPreg('wait-q', 'wait-cat', 'wait-qt');
   const k = S.phase === 'answer' ? 'answered' : 'voted';
-  $('#wait-players').innerHTML = S.players.filter(p => p.inRound).map(p => pRow(p, `<span class="st">${p[k] ? ic('listo') + ' listo' : ic('arena')}</span>`)).join('');
+  const g = S.players.filter(p => p.inRound);
+  $('#wait-n').textContent = g.filter(p => p[k]).length + ' de ' + g.length;
+  $('#wait-players').innerHTML = g.map(p => pRow(p, `<span class="st">${p[k] ? ic('listo') + ' listo' : ic('arena')}</span>`, p[k] ? 'ya' : '')).join('');
+  rieles();
 }
 
 /* ===================== PANTALLAS ===================== */
@@ -377,7 +378,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   current = id;
   document.body.dataset.screen = id;
-  document.body.classList.toggle('reac-on', nube && !!S && ['wait', 'results', 'end', 'premios'].includes(id));
+  document.body.classList.toggle('reac-on', !!S && ['wait', 'vote', 'results', 'end', 'premios'].includes(id));
   if (id === 'credits') Creditos.abre(); else if (typeof Creditos !== 'undefined') Creditos.cierra();
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
@@ -530,14 +531,40 @@ $('#b-share').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} return; }
   try { await navigator.clipboard.writeText(text); toast('Enlace copiado. ¡Mándalo!'); } catch (e) { toast('Código: ' + Nube.code); }
 };
-/* ----- reacciones (solo por internet: en persona ya os oís) ----- */
+/* ----- reacciones: se tocan todas las veces que se quiera, como los «me gusta» de los directos -----
+   Cada toque suelta su dibujico al momento; por la red van juntos, un aviso cada medio segundo con los toques que lleva (n). */
 $('#reac').innerHTML = REAC.map(e => `<button data-e="${e}" aria-label="${REACCION[e].t}">${REACCION[e].h}</button>`).join('');
-$('#reac').onclick = e => { const b = e.target.closest('button'); if (b) Nube.send({ t: 'reac', e: b.dataset.e }); };
+let toques = {}, tToques = 0;
+function mandaToques() {
+  const e = Object.keys(toques)[0]; tToques = 0; if (!e) return;
+  const n = Math.min(9, toques[e]); delete toques[e];
+  if (S) sendGame({ t: 'reac', e, n });
+  tToques = setTimeout(mandaToques, 500);
+}
+function brota(e, x, y) {              // un dibujico que sube bailando desde (x, y)
+  if (document.querySelectorAll('.brote').length > 45) return;
+  const d = document.createElement('i'), az = (a, b) => a + Math.random() * (b - a);
+  d.className = 'brote'; d.innerHTML = REACCION[e].h; d.style.left = x + 'px'; d.style.top = y + 'px';
+  for (const [k, v] of [['--a', az(-26, 26) + 'px'], ['--b', az(-44, 34) + 'px'], ['--g', az(-28, 28) + 'deg'], ['--t', az(0.8, 1.3)], ['--s', -az(0.38, 0.62) * innerHeight + 'px']]) d.style.setProperty(k, v);
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
+}
+function tocaReac(b) {
+  const e = b.dataset.e, r = b.getBoundingClientRect();
+  brota(e, r.left + r.width / 2, r.top + r.height / 2); SON.toca('toque'); buzz(12);
+  b.classList.remove('pum'); void b.offsetWidth; b.classList.add('pum');
+  toques[e] = (toques[e] || 0) + 1; if (!tToques) mandaToques();
+}
+$('#reac').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); tocaReac(b); } });
+$('#reac').onclick = e => { const b = e.target.closest('button'); if (b && !e.detail) tocaReac(b); };   // solo teclado
 function onReac(m) {
-  if (!S || !REAC.includes(m.e) || document.querySelectorAll('.reac-vuela').length > 25) return;
+  if (!S || !REAC.includes(m.e)) return;
+  // Un bocadillo por persona y reacción; si sigue dándole, le salen dibujicos alrededor
+  const p = playerById(m.pid), r = REACCION[m.e], k = m.pid + m.e, ya = [...document.querySelectorAll('.reac-vuela')], suyo = ya.find(v => v.dataset.k === k);
+  const x = suyo ? +suyo.dataset.x : 8 + Math.random() * 62;
+  if (m.pid !== myPid) for (let i = suyo ? 0 : 1; i < Math.min(9, m.n || 1); i++) setTimeout(() => brota(m.e, (x + 8) / 100 * innerWidth, innerHeight * 0.8), i * 55);
+  if (suyo || ya.length > 12) return;
   const d = document.createElement('div');
-  d.className = 'reac-vuela'; d.style.left = 8 + Math.random() * 74 + '%';
-  const p = playerById(m.pid), r = REACCION[m.e];
+  d.className = 'reac-vuela'; d.style.left = x + '%'; d.dataset.k = k; d.dataset.x = x;
   d.innerHTML = `<div class="rv-globo">${r.h}<b>${r.t}</b></div>${avHtml(p.avatar, 'rv-av')}<span>${esc(p.name)}</span>`;
   SON.toca(m.e);
   document.body.appendChild(d); setTimeout(() => d.remove(), 2600);

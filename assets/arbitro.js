@@ -103,7 +103,7 @@
       } else if (m.t === 'reac' && REAC.includes(m.e)) {
         const p = this.players[pid], now = Date.now();
         if (now - (p.reac || 0) < 400) return;
-        p.reac = now; this.io.all({ t: 'reac', pid, e: m.e });
+        p.reac = now; this.io.all({ t: 'reac', pid, e: m.e, n: Math.max(1, Math.min(9, m.n | 0)) });   // n = toques seguidos
       } else if (m.t === 'bye') this.leave(this.players[pid].cid, true);
       else if (pid === this.jefe()) this.mando(m);
     }
