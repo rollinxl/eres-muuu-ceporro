@@ -231,6 +231,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String pantalla() { return MainActivity.this.pantalla(); }
         @JavascriptInterface public void partir(boolean si) { runOnUiThread(() -> MainActivity.this.partir(si)); }
         @JavascriptInterface public void arriba(String json) { runOnUiThread(() -> pinta(json)); }
+        /** Minijuegos que solo se juegan de pie: mientras están abiertos la pantalla no gira. */
+        @JavascriptInterface public void vertical(boolean si) {
+            runOnUiThread(() -> setRequestedOrientation(si ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER));
+        }
         @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
     }
 }

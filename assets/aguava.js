@@ -20,7 +20,8 @@ const AguaVa = (function () {
   const foto = n => { let i = fotos[n]; if (!i) { i = fotos[n] = new Image(); i.src = 'img/av-' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   const mezcla = (a, b, u) => a + (b - a) * u, az = (a, b) => a + Math.random() * (b - a);
 
-  let vivo = false, antes = 0, W = 1, H = 1, e = 1, y0 = 0, fondo = AL, alto = 230;
+  const tumbao = window.matchMedia('(orientation:landscape) and (max-height:500px)');   // se juega de pie
+  let vivo = false, antes = 0, W = 1, H = 1, e = 1, x0 = 0, y0 = 0, fondo = AL, alto = 230;
   let fase = 'espera', puntos = 0, tirados = 0, mejor = 0, objs = [], motas = [], letras = [], temblor = 0, tf = 0;
   let yo, malo;
 
@@ -90,7 +91,7 @@ const AguaVa = (function () {
   function cartel(t, p, b) { panel.querySelector('b').textContent = t; panel.querySelector('p').textContent = p; $1('#av-ya').textContent = b; panel.classList.remove('hidden'); }
   function empieza() { panel.classList.add('hidden'); limpia(); fase = 'juega'; SON.toca('toque'); prepara(); malo.dura += 0.5; }
   function mueve(l) {
-    if (fase !== 'juega') return; const s = yo.s + l; yo.lado = l;
+    if (fase !== 'juega' || tumbao.matches) return; const s = yo.s + l; yo.lado = l;
     const b = $1(l < 0 ? '#av-izq' : '#av-der'); b.classList.add('dale'); setTimeout(() => b.classList.remove('dale'), 110);
     if (s < 0 || s >= SITIOS.length) return;
     yo.de = yo.x; yo.s = s; yo.t = 0; SON.toca('toque');
@@ -104,7 +105,7 @@ const AguaVa = (function () {
   function cosa(tipo, x, y, s, gira, mira = 1) { const im = foto(tipo), c = COSAS[tipo]; if (!im) return; g.save(); g.translate(x, y - c.al * s / 2); g.rotate(gira); g.scale(mira * s, s); g.drawImage(im, -c.an / 2, -c.al / 2, c.an, c.al); g.restore(); }
   function sombra(x, y, an, v) { g.fillStyle = `rgba(40,22,8,${v})`; g.beginPath(); g.ellipse(x, y, an, an * 0.2, 0, 0, 7); g.fill(); }
   function pinta() {
-    g.setTransform(e, 0, 0, e, 0, -y0 * e); g.fillStyle = '#0098fd'; g.fillRect(0, y0, AN, fondo);
+    g.setTransform(e, 0, 0, e, -x0 * e, -y0 * e); g.fillStyle = '#0098fd'; g.fillRect(0, y0, AN, fondo - y0);
     if (temblor > 0) g.translate(az(-9, 9) * temblor * 2.5, az(-9, 9) * temblor * 2.5);
     const im = foto('fondo'); if (im) g.drawImage(im, 0, 0, AN, AL);
     const ys = suelo();
@@ -139,16 +140,18 @@ const AguaVa = (function () {
   function mide() {
     const w = lienzo.clientWidth, h = lienzo.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
     const a = Math.round(w * d), b = Math.round(h * d); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; }
-    W = a; H = b; e = Math.max(W / AN, H / AL); const v = H / e; y0 = Math.max(0, Math.min(255, AL - v)); fondo = y0 + v; alto = Math.max(200, Math.min(275, v * 0.225));
+    W = a; H = b; /* si sobra alto, primero se recortan los lados (los sitios caben en 822) y luego se añade cielo */
+    e = Math.max(W / AN, Math.min(H / AL, W / 822)); const v = H / e; x0 = (AN - W / e) / 2; y0 = Math.min(150, AL - v); fondo = y0 + v; alto = Math.max(200, Math.min(275, v * 0.225));
   }
-  function tic(t) { if (!vivo) return; let d = Math.min(0.1, (t - antes) / 1000 || 0); antes = t; mide(); for (; d > 0; d -= 1 / 60) paso(Math.min(d, 1 / 60)); pinta(); requestAnimationFrame(tic); }
+  function tic(t) { if (!vivo) return; let d = Math.min(0.1, (t - antes) / 1000 || 0); antes = t; if (tumbao.matches) d = 0; mide(); for (; d > 0; d -= 1 / 60) paso(Math.min(d, 1 / 60)); pinta(); requestAnimationFrame(tic); }
   function abre() {
-    if (vivo) return; vivo = true; mejor = store.get('aguava', 0) || 0; fase = 'espera'; limpia();
+    if (vivo) return; vivo = true; giro(true); mejor = store.get('aguava', 0) || 0; fase = 'espera'; limpia();
     ['fondo'].concat(TIPOS, ...TIPOS.map(t => [1, 2, 3].map(i => t + '-' + i)), [1, 2, 3, 4].map(i => 'yo-' + i)).forEach(foto);
     cartel('¡Agua va!', `Toca a la izquierda o a la derecha y esquiva ${META} cosas. Si te da una, se acabó.`, '¡Dale!');
     antes = performance.now(); requestAnimationFrame(tic);
   }
-  function cierra() { vivo = false; fase = 'espera'; }
+  const giro = si => { try { if (window.Android && Android.vertical) Android.vertical(si); } catch (err) {} };
+  function cierra() { if (vivo) giro(false); vivo = false; fase = 'espera'; }
 
   $1('#av-ya').onclick = empieza; $1('#av-salir').onclick = () => show('minis');
   $1('#s-aguava').addEventListener('pointerdown', ev => { if (ev.target.closest('.av-cartel')) return; ev.preventDefault(); mueve(ev.clientX < window.innerWidth / 2 ? -1 : 1); });

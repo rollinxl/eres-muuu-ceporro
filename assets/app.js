@@ -924,7 +924,7 @@ const DOS = (() => {
     settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha', minis: 'Minijuegos', aguava: '¡Agua va! ¡Cuidao con la cabeza!' };
   let P = null, on = false, antes = '';
   function toca() {
-    if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home') return false;
+    if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home' || current === 'aguava') return false;
     const alto = P.h - P.bottom;
     if (alto < 250) return false;
     // si la mitad de abajo es apaisada cabe todo; si es casi cuadrada, solo se parte durante la partida
