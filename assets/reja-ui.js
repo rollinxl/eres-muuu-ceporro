@@ -1,8 +1,8 @@
-/* TIRO DE REJA: el minijuego. 1) trazas un arco con el dedo (inclinación); 2) tocas cuando la barra está arriba (fuerza).
+/* TIRO DE REJA: el minijuego. Dos toques: 1) paras la flecha que sube y baja (inclinación); 2) paras la barra (fuerza).
    Tres tiros y vale el mejor. La física está en reja.js. LOS DIBUJOS: img/tr-*.webp.
-   PARA CAMBIAR LA DIFICULTAD: BARRA (segundos que tarda en subir, del primer tiro al tercero) y PICO (más alto = menos rato arriba). */
+   PARA CAMBIAR LA DIFICULTAD: FLECHA (segundos en subir y bajar), BARRA (segundos que tarda en subir, del primer tiro al tercero) y PICO (más alto = menos rato arriba). */
 const Tiro = (function () {
-  const TIROS = 3, BARRA = [1.0, 0.85, 0.72], PICO = 1.7, CADA = 5;
+  const TIROS = 3, FLECHA = [2.5, 2.2, 1.9], BAJO = 10, ALTO = 80, BARRA = [1.0, 0.85, 0.72], PICO = 1.7, CADA = 5;
   /* posturas: ancho, alto y centro de los pies en el dibujo original */
   const GENTE = {
     a: { n: 'El Ceñúo', p: [[338, 535, 135], [621, 508, 335], [519, 503, 185], [438, 488, 164]] },
@@ -16,8 +16,8 @@ const Tiro = (function () {
 
   let quien = store.get('reja_quien', 'a'), mote = store.get('reja_mote', '') || me.name || '';
   if (!GENTE[quien]) quien = 'a';
-  let vivo = false, antes = 0, W = 1, H = 1, z0 = 80, cam = { x: 0, z: 80, v: 80 }, resto = 0, techo = 0;
-  let fase = 'nada', tf = 0, tiro = 0, serie = [], ang = 45, fza = 0, bar = 0, s = null, dedo = null, tiembla = 0, marcaMia = 0, vez = 0, contado = '';
+  let vivo = false, antes = 0, W = 1, H = 1, z0 = 80, cam = { x: 0, z: 80, v: 80 }, resto = 0, techo = 0, quejio = 0;
+  let fase = 'nada', tf = 0, tiro = 0, serie = [], ang = 45, fza = 0, bar = 0, s = null, tiembla = 0, marcaMia = 0, vez = 0, contado = '';
 
   const depie = window.matchMedia('(orientation:portrait)');      // solo se juega tumbao: de pie, aviso y la partida se para
   const giro = si => { try { if (window.Android && Android.horizontal) Android.horizontal(si); } catch (err) {} };
@@ -88,38 +88,35 @@ const Tiro = (function () {
   const panel = q('#tr-panel'), ayuda = q('#tr-ayuda'), dist = q('#tr-dist b');
   function pon(f) {
     fase = f; tf = 0;
-    const t = { apunta: '<b>Inclinación:</b> traza un arco con el dedo', fuerza: '<b>Fuerza:</b> toca cuando la barra esté arriba' }[f];
-    ayuda.classList.toggle('hidden', !t); if (t) ayuda.innerHTML = t;
+    const t = { apunta: '<b>Inclinación:</b> para la flecha', fuerza: '<b>Fuerza:</b> toca cuando la barra esté arriba' }[f];
+    ayuda.classList.toggle('hidden', !t); if (t) ayuda.innerHTML = t; q('#tr-ahi').classList.toggle('hidden', f !== 'apunta'); if (f === 'fuerza') quejio = 0; else SON.calla('zombi');
     q('#tr-tiro').textContent = `Tiro ${f === 'cae' || f === 'fin' ? tiro : tiro + 1} de ${TIROS}`;
   }
   function cuenta(d) { const t = num(d); if (t !== contado) dist.textContent = contado = t; }
-  function nuevoTiro() { panel.classList.add('hidden'); s = null; dedo = null; resto = 0; cam = { x: 0, z: z0, v: z0 }; cuenta(0); pon('apunta'); }
+  function nuevoTiro() { panel.classList.add('hidden'); s = null; resto = 0; cam = { x: 0, z: z0, v: z0 }; cuenta(0); pon('apunta'); }
   function empieza() { tiro = 0; serie = []; marcaMia = mejorDe(mote); q('#tr-mejor').textContent = marcaMia ? 'Tu marca: ' + num(marcaMia) : mote; nuevoTiro(); }
   function cartel(t, p, bs) {
     panel.querySelector('strong').textContent = t; panel.querySelector('p').textContent = p; const c = panel.querySelector('div'); c.innerHTML = '';
     bs.forEach(([n, f], i) => { const b = document.createElement('button'); b.textContent = n; if (!i) b.className = 'big'; b.onclick = f; c.appendChild(b); }); panel.classList.remove('hidden');
   }
-  /* el arco del dedo: el punto más alto es la cresta de la parábola, así que tangente = 2 · alto / medio ancho */
-  function arco() {
-    if (!dedo || dedo.length < 2) return null; const a = dedo[0]; let c = a; for (const p of dedo) if (p.y < c.y) c = p;
-    const h = a.y - c.y, m = Math.abs(c.x - a.x); if (h < 12 || Math.hypot(h, m) < 34) return null;
-    return tope(Math.atan2(2 * h, m) * 180 / Math.PI, 8, 80);
-  }
+  /* la flecha va y viene entre BAJO y ALTO, empezando desde abajo */
+  const flecha = t => (BAJO + ALTO) / 2 - (ALTO - BAJO) / 2 * Math.cos(t / FLECHA[Math.min(tiro, TIROS - 1)] * 2 * Math.PI);
+  function fija(t) { ang = REJA.redondo(flecha(t), 0)[0]; bar = 0; SON.toca('desmarca'); buzz(25); pon('fuerza'); }
   const barra = t => { const u = (t / BARRA[Math.min(tiro, TIROS - 1)]) % 2; return Math.pow(u < 1 ? u : 2 - u, PICO); };
   function suelta(t) {
-    fza = barra(t); [ang, fza] = REJA.redondo(ang, fza); pon('vuela'); bar = fza; s = REJA.lanza(ang, fza); techo = REJA.mide(ang, fza).alto; SON.toca('salto'); buzz(fza > 0.9 ? [30, 30, 60] : 40);
+    fza = barra(t); [ang, fza] = REJA.redondo(ang, fza); pon('vuela'); bar = fza; s = REJA.lanza(ang, fza); techo = REJA.mide(ang, fza).alto; SON.toca('yeja'); buzz(fza > 0.9 ? [30, 30, 60] : 40);
   }
   function aterriza() {
-    const d = REJA.metros(s), clava = Math.atan2(-s.vy, s.vx) > 0.42; s.clava = clava; s.ang = Math.atan2(-s.vy, s.vx); cuenta(d); serie.push({ a: ang, f: fza, d }); tiro++; pon('cae'); tiembla = 0.35; SON.toca('marca'); buzz([70, 30, 40]);
+    const d = REJA.metros(s), clava = Math.atan2(-s.vy, s.vx) > 0.42; s.clava = clava; s.ang = Math.atan2(-s.vy, s.vx); cuenta(d); serie.push({ a: ang, f: fza, d }); tiro++; pon('cae'); tiembla = 0.35; SON.toca('explota'); buzz([70, 30, 40]);
   }
   function comenta(d, f, a) {
     if (a > 62) return 'Pa\' arriba, pa\' arriba… ¡que no es un cohete!'; if (a < 22) return 'Muy rasa: así solo espantas conejos.'; if (f < 0.45) return 'Con más brío, que parece que la has soltao.';
     return d >= 47 ? '¡Qué bestia! Eso no lo ha visto ni el alcalde.' : d >= 40 ? '¡Vaya brazo! Se nota el gazpacho.' : d >= 28 ? 'No está mal, pero queda reja.' : 'Te falta merendar.';
   }
   async function resultado() {
-    pon('fin'); const u = serie[serie.length - 1], mejor = Math.max(...serie.map(r => r.d));
+    pon('fin'); SON.toca('premio'); const u = serie[serie.length - 1], mejor = Math.max(...serie.map(r => r.d));
     if (tiro < TIROS) { cartel(num(u.d) + ' m', comenta(u.d, u.f, u.a), [['Otro tiro', nuevoTiro]]); return; }
-    const r = cierraSerie(), nueva = r.d > r.antes; if (nueva) SON.toca('jota');
+    const r = cierraSerie(), nueva = r.d > r.antes;
     const txt = nueva ? (r.antes ? '¡Marca nueva! ' : '') + 'Tu mejor tiro: ' + num(mejor) + ' m.' : `Lo mejor, ${num(mejor)} m. Tu marca sigue en ${num(r.antes)} m.`;
     const bs = [['Otra tanda', empieza], ['Ranking', () => show('rejatop')], ['Salir', () => show('tiro')]];
     cartel(num(u.d) + ' m', txt, bs);
@@ -129,7 +126,8 @@ const Tiro = (function () {
   function paso(d) {
     tf += d; if (tiembla > 0) tiembla -= d;
     let tz = z0, tx = 0, tv = z0;                    // v: puntos por metro hacia arriba; se encoge lo justo pa' que quepa el arco sin perder el suelo de vista
-    if (fase === 'fuerza') bar = barra(tf);
+    if (fase === 'apunta') ang = flecha(tf);
+    if (fase === 'fuerza') { bar = barra(tf); if (tf >= quejio) { SON.toca('zombi'); quejio += 3.2; } }
     if (fase === 'vuela') { resto += d; while (resto >= REJA.DT && !s.cae) { resto -= REJA.DT; REJA.paso(s); } cuenta(s.x); if (s.cae) aterriza(); }
     if (s) {
       const min = Math.max(24, W / 32);
@@ -193,13 +191,14 @@ const Tiro = (function () {
     if (n >= 1) { g.strokeStyle = '#b3122a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, pie + 5); g.lineTo(x, pie + H * 0.07); g.stroke(); }
   }
   function apuntando(pie) {
-    const a = arco(), x0 = sx(0) - z0 * 0.1, y0 = pie - z0 * 1.2; let pista = a;
-    if (!dedo) { pista = 46 + Math.sin(tf * 1.6) * 20; }      // mientras no toca, un arco que sube y baja enseña lo que hay que hacer
-    if (pista) {
-      const r = Math.min(W - x0 - 20, z0 * 3.4), t = Math.tan(pista * Math.PI / 180), k = Math.min(1, (H * 0.5) / (r * t / 4)); g.fillStyle = dedo ? '#fff6e0' : '#ffd23d'; g.strokeStyle = L; g.lineWidth = 2;
-      for (let i = 1; i <= 14; i++) { const u = i / 15 * k, x = x0 + u * r, y = y0 - t * u * r * (1 - u / k); g.beginPath(); g.arc(x, y, Math.max(3, 6 - i * 0.2), 0, 7); g.fill(); g.stroke(); }
-    }
-    if (dedo && dedo.length > 1) for (const [w, c] of [[13, L], [7, '#ffd23d']]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); dedo.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); }
+    const x = sx(-ATRAS) + z0 * 0.62, y = pie - z0 * 1.08, l = Math.min(H * 0.5, z0 * 2.3), k = z0 / 74, rad = a => a * Math.PI / 180;
+    /* el abanico por donde se mueve */
+    g.fillStyle = 'rgba(255,246,224,.38)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, l * 0.92, -rad(BAJO), -rad(ALTO), true); g.closePath(); g.fill();
+    g.strokeStyle = L; g.lineWidth = 2.5 * k; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, l * 0.92, -rad(BAJO), -rad(ALTO), true); g.stroke();
+    for (let a = BAJO; a <= ALTO; a += 10) { const c = Math.cos(rad(a)), s = Math.sin(rad(a)); g.beginPath(); g.moveTo(x + c * l * 0.92, y - s * l * 0.92); g.lineTo(x + c * l * 0.84, y - s * l * 0.84); g.stroke(); }
+    g.save(); g.translate(x, y); g.rotate(-rad(ang)); g.beginPath(); const w = 6 * k, p = 17 * k, q = l - 30 * k;
+    g.moveTo(8 * k, -w); g.lineTo(q, -w); g.lineTo(q, -p); g.lineTo(l, 0); g.lineTo(q, p); g.lineTo(q, w); g.lineTo(8 * k, w); g.closePath();
+    g.lineJoin = 'round'; g.lineWidth = 7 * k; g.strokeStyle = L; g.stroke(); g.fillStyle = '#ffd23d'; g.fill(); g.restore();
   }
   function laBarra(pie) {
     const h = Math.min(H * 0.5, z0 * 3), w = Math.max(30, h * 0.17), x = sx(0) + z0 * 0.55, y = pie - z0 * 0.15 - h, r = 9;
@@ -217,25 +216,19 @@ const Tiro = (function () {
   }
   function tic(t) { if (!vivo) return; let d = Math.min(0.1, (t - antes) / 1000 || 0); antes = t; if (depie.matches) { requestAnimationFrame(tic); return; } mide(); for (; d > 0; d -= 1 / 60) paso(Math.min(d, 1 / 60)); pinta(); requestAnimationFrame(tic); }
 
-  const sec = q('#s-reja'), punto = ev => { const r = lienzo.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
-  let cual = null;
-  sec.addEventListener('pointerdown', ev => {
-    if (ev.target.closest('.av-cartel')) return; ev.preventDefault(); if (depie.matches) return;
-    if (fase === 'apunta' && cual === null) { cual = ev.pointerId; dedo = [punto(ev)]; try { sec.setPointerCapture(cual); } catch (e) {} }
-    else if (fase === 'fuerza' && tf > 0.25) suelta(tf + tope((performance.now() - antes) / 1000, 0, 0.05));      // cuenta el instante del toque, no el del último dibujo
+  const sec = q('#s-reja');
+  sec.addEventListener('pointerdown', ev => {        // vale tocar en cualquier sitio, no solo en el botón
+    if (ev.target.closest('.av-cartel')) return; ev.preventDefault(); if (depie.matches || tf < 0.25) return;
+    const t = tf + tope((performance.now() - antes) / 1000, 0, 0.05);      // cuenta el instante del toque, no el del último dibujo
+    if (fase === 'apunta') fija(t); else if (fase === 'fuerza') suelta(t);
   });
-  sec.addEventListener('pointermove', ev => { if (ev.pointerId !== cual || fase !== 'apunta' || !dedo) return; const p = punto(ev), u = dedo[dedo.length - 1]; if (Math.hypot(p.x - u.x, p.y - u.y) > 3) dedo.push(p); });
-  const alza = ev => {
-    if (ev.pointerId !== cual) return; cual = null; if (fase !== 'apunta') return; const a = ev.type === 'pointerup' ? arco() : null; dedo = null;
-    if (a == null) { if (ev.type === 'pointerup') toast('Traza un arco más grande, de abajo a arriba'); return; } ang = a; SON.toca('desmarca'); bar = 0; pon('fuerza');
-  };
-  sec.addEventListener('pointerup', alza); sec.addEventListener('pointercancel', alza); sec.addEventListener('contextmenu', ev => ev.preventDefault());
+  sec.addEventListener('contextmenu', ev => ev.preventDefault());
 
   function abre() {
-    if (vivo) return; vivo = true; giro(true); cual = null; ['lejos', 'suelo', 'cartel', 'reja'].concat([1, 2, 3, 4, 5].map(i => 'polvo-' + i), [1, 2, 3, 4].map(i => quien + '-' + i)).forEach(foto);
+    if (vivo) return; vivo = true; giro(true); SON.carga('yeja', 'zombi', 'explota', 'premio'); ['lejos', 'suelo', 'cartel', 'reja'].concat([1, 2, 3, 4, 5].map(i => 'polvo-' + i), [1, 2, 3, 4].map(i => quien + '-' + i)).forEach(foto);
     mide(); empieza(); antes = performance.now(); requestAnimationFrame(tic);
   }
-  function cierra() { if (!vivo) return; vivo = false; giro(false); fase = 'nada'; vez++; panel.classList.add('hidden'); if (cierraSerie()) manda(); }
+  function cierra() { if (!vivo) return; vivo = false; giro(false); SON.calla('zombi'); fase = 'nada'; vez++; panel.classList.add('hidden'); if (cierraSerie()) manda(); }
   return { pantalla(id) { if (id === 'reja') abre(); else cierra(); if (id === 'tiro') { pintaElige(); manda(); } if (id === 'rejatop') pintaTop(); },
-    _: { paso, pinta, mide, suelta, resultado, para: () => { vivo = false; }, get est() { return { fase, tf, ang, fza, s, cam, z0, W, H, tiro, serie, bar }; }, pon: a => { ang = a; pon('fuerza'); } } };   // para las pruebas
+    _: { paso, pinta, mide, fija, flecha, suelta, resultado, para: () => { vivo = false; }, get est() { return { fase, tf, ang, fza, s, cam, z0, W, H, tiro, serie, bar }; }, pon: a => { ang = a; pon('fuerza'); } } };   // para las pruebas
 })();

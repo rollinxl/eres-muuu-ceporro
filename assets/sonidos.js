@@ -62,15 +62,21 @@ const SON = (function () {
   function rebuzno(x, t, v = 0.7, veces = 2) {
     for (let i = 0; i < veces; i++) { const u = t + i * 0.72; voz(x, u, 470, 640, 0.27, v * 0.75, 1300, 2500); voz(x, u + 0.29, 250, 175, 0.38, v, 700, 1150); }
   }
-  function muestra(x, t, n, v) {                  // un sonido grabado
-    const k = 'm-' + n;
-    if (!cuerdas[k]) {
-      const s = atob(MUESTRAS[n]), l = s.length >> 1, b = x.c.createBuffer(1, l, 44100), q = b.getChannelData(0);
-      for (let i = 0; i < l; i++) { const w = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; q[i] = (w > 32767 ? w - 65536 : w) / 32768; }
-      cuerdas[k] = b;
+  const sonando = {};
+  function carga(c, n, hecho) {                   // prepara un sonido grabado y avisa cuando está
+    const k = 'm-' + n, m = MUESTRAS[n]; if (cuerdas[k]) { if (hecho) hecho(cuerdas[k]); return; }
+    const s = atob(m.mp3 || m.d || m);
+    if (m.mp3) {
+      const b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+      c.decodeAudioData(b.buffer, q => { cuerdas[k] = q; if (hecho) hecho(q); }, () => {}); return;
     }
-    const s = x.c.createBufferSource(), g = x.c.createGain(); s.buffer = cuerdas[k]; g.gain.value = v; s.connect(g); g.connect(x.o); s.start(t);
+    const l = s.length >> 1, b = c.createBuffer(1, l, m.r || 44100), q = b.getChannelData(0);
+    for (let i = 0; i < l; i++) { const w = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; q[i] = (w > 32767 ? w - 65536 : w) / 32768; }
+    cuerdas[k] = b; if (hecho) hecho(b);
   }
+  const muestra = (x, t, n, v) => carga(x.c, n, b => {
+    const s = x.c.createBufferSource(), g = x.c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(x.o); s.start(Math.max(t, x.c.currentTime)); sonando[n] = { s, g };
+  });
   /* ----- lo que suena en cada momento ----- */
   const LA = [110, 164.8, 220, 277.2, 329.6], MI = [82.4, 164.8, 207.7, 246.9, 329.6], RE = [146.8, 220, 293.7, 370];
   const R = {
@@ -82,6 +88,10 @@ const SON = (function () {
     votar: (x, t) => { for (let i = 0; i < 7; i++) palo(x, t + i * 0.045, 0.16 + i * 0.03, 3600, 0.022); rasgueo(x, t + 0.36, RE, 0.32); },   // botella de anís y rasgueo
     salto: (x, t) => muestra(x, t, 'salto', 1.2),
     moneda: (x, t) => muestra(x, t, 'moneda', 0.5),
+    zombi: (x, t) => muestra(x, t, 'zombi', 0.8),
+    yeja: (x, t) => muestra(x, t, 'yeja', 5.5),
+    explota: (x, t) => muestra(x, t, 'explota', 0.9),
+    premio: (x, t) => muestra(x, t, 'premio', 0.7),
     marca: (x, t) => bombo(x, t, 1.4, 190),
     desmarca: (x, t) => palo(x, t, 0.8, 1100),
     ceporro: (x, t) => { bombo(x, t, 0.7); rebuzno(x, t + 0.12, 0.6, 2); },
@@ -97,6 +107,8 @@ const SON = (function () {
   };
   return {
     si: f => { activo = f; }, arranca, R, monta,
+    carga(...l) { if (arranca()) l.forEach(n => { try { carga(ac, n); } catch (e) {} }); },
+    calla(n) { const q = sonando[n]; if (!q) return; delete sonando[n]; try { q.g.gain.setTargetAtTime(0, ac.currentTime, 0.02); q.s.stop(ac.currentTime + 0.12); } catch (e) {} },
     toca(n, dato) { if (!R[n] || !activo() || !arranca()) return; try { R[n]({ c: ac, o: sal }, ac.currentTime + 0.01, dato); } catch (e) {} }
   };
 })();

@@ -97,14 +97,14 @@
   <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
   <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
   <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
-  <small class="cj-ver">Versión 1.33</small>
+  <small class="cj-ver">Versión 1.35</small>
 </section>
 
 <!-- MINIJUEGOS -->
 <section id="s-minis" class="screen pergamino">
   <h2 class="pg-tit"><img src="icons/bota.webp" alt="">Minijuegos</h2>
   <div class="pg-caja"><div class="pg-lista jg">
-    <button class="jg-op r" data-go="aguava"><img class="mj" src="img/av-gorrino.webp" alt=""><span><b>¡Agua va!</b><small>En la cooperativa te tiran barriles, boinas y gorrinos. Esquiva 30 y ganas. Pa' uno solo.</small></span></button>
+    <button class="jg-op r" data-go="aguava"><img class="mj" src="img/av-gorrino.webp" alt=""><span><b>¡Agua va!</b><small>En la cooperativa te tiran barriles, boinas y gorrinos. Cada 30 esquivaos, subes de nivel y él se vuelve más pillo.</small></span></button>
     <button class="jg-op" data-go="tiro"><img class="mj" src="img/tr-b-2.webp" alt=""><span><b>Tiro de reja</b><small>Inclinación y fuerza: a ver quién manda la reja más lejos. Con ranking de todos.</small></span></button>
   </div><i class="riel"><b></b></i></div>
 </section>
@@ -112,8 +112,8 @@
 <!-- MINIJUEGO DE LA COOPERATIVA -->
 <section id="s-aguava" class="screen maqui" aria-label="¡Agua va!">
   <div class="mq-cristal"><canvas id="av-lienzo"></canvas>
-    <div class="mq-marca"><b id="av-puntos">0/30</b></div>
-    <div id="av-panel" class="av-cartel hidden"><b></b><p></p><div><button id="av-ya" class="big"></button><button id="av-salir">Salir</button></div></div></div>
+    <div class="mq-marca"><b id="av-puntos">0/30</b><span id="av-nivel"></span></div>
+    <div id="av-panel" class="av-cartel hidden"><b></b><p></p><div><button id="av-ya" class="big"></button><button id="av-uno" class="hidden">Desde el 1</button><button id="av-salir">Salir</button></div></div></div>
   <button id="av-izq" class="mq-bot i" aria-label="Izquierda"></button>
   <button id="av-der" class="mq-bot d" aria-label="Derecha"></button>
   <div class="mq-gira"><i></i><b>Pon el móvil de pie</b></div>
@@ -136,6 +136,7 @@
   <div id="tr-dist" class="tr-dist"><span class="sr">Distancia: </span><b>0,00</b><span class="sr"> metros</span></div>
   <div class="tr-info"><b id="tr-tiro"></b><span id="tr-mejor"></span></div>
   <p id="tr-ayuda" class="tr-ayuda hidden"></p>
+  <button id="tr-ahi" class="tr-ahi hidden">¡Ahí!</button>
   <div id="tr-panel" class="av-cartel hidden"><strong></strong><p></p><div></div></div>
   <div class="mq-gira tumba"><i></i><b>Tumba el móvil pa' tirar</b></div>
 </section>

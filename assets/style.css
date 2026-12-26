@@ -1025,7 +1025,7 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 .maqui.on{display:grid;grid-template:"p p" minmax(0,1fr) "i d" auto/1fr 1fr}
 .mq-cristal{grid-area:p;position:relative;box-sizing:border-box;border:4px solid #17100b;border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:#0098fd;box-shadow:0 0 0 3px #f3c53d,0 4px 0 3px #17100b}
 #av-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mq-marca{position:absolute;left:8px;right:8px;top:calc(8px + var(--sat));display:flex;justify-content:flex-end;align-items:flex-start;pointer-events:none;color:#17100b;line-height:1}
+.mq-marca{position:absolute;left:8px;right:8px;top:calc(8px + var(--sat));display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none;color:#17100b;line-height:1}
 .mq-marca>*{background:#fdeccb;border:3px solid #17100b;border-radius:12px;box-shadow:0 3px 0 #17100b;white-space:nowrap} .mq-marca b{padding:5px 12px 7px;font-family:"Arial Black",Impact,sans-serif;font-size:25px;color:#b3122a}
 .mq-bot{width:min(31vw,150px);height:54px;padding:0;margin:0 10px 4px;border:4px solid #17100b;border-radius:30px;background:#f3c53d;box-shadow:0 4px 0 #17100b;display:grid;place-items:center;touch-action:none}
 .mq-bot.i{grid-area:i;justify-self:start} .mq-bot.d{grid-area:d;justify-self:end}
@@ -1057,3 +1057,9 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 @media (orientation:landscape){ .tr-elige{display:grid;grid-template-columns:1.1fr 1fr;align-content:center;align-items:center;gap:14px} .tr-tio img{height:calc(var(--vh,1vh)*36)} }
 @media (orientation:landscape) and (max-height:480px){ .tr-datos{gap:7px} .tr-datos .card{padding:6px 10px} .tr-datos input{padding:5px 10px;font-size:18px} .tr-datos small{font-size:11.5px;margin-top:3px} .tr-datos .cta.small{font-size:21px;padding:5px 10px 7px} .tr-sec{padding:5px 10px 6px} }
 @media (min-width:700px) and (min-height:700px){ .tr-ayuda{font-size:23px;padding:10px 24px} .tr-info>*{font-size:21px} .tr-info span{font-size:18px} .av-cartel strong{font-size:42px} #tr-panel button{font-size:20px} .tr-tio b{font-size:24px} .tr-fila{font-size:23px} .tr-fila img{width:40px;height:50px} .tr-datos small{font-size:16px} .tr-sec{font-size:20px} }
+/* v1.34 · botón de parar la flecha */
+.tr-ahi{position:absolute;right:calc(18px + var(--sar));bottom:calc(16px + var(--sab));width:auto;margin:0;padding:12px 24px 15px;border:4px solid #17100b;border-radius:26px;background:#b3122a;color:#fff6e0;font-family:"Arial Black",Impact,sans-serif;font-size:26px;line-height:1;text-shadow:0 2px 0 #17100b;box-shadow:0 5px 0 #17100b;touch-action:none} .tr-ahi.hidden{display:none} .tr-ahi:active{transform:translateY(3px);box-shadow:0 2px 0 #17100b}
+@media (min-width:700px) and (min-height:700px){ .tr-ahi{font-size:38px;padding:18px 36px 22px} }
+/* v1.35 · niveles de «¡Agua va!» */
+.mq-marca span{padding:3px 10px 4px;font-size:15px;font-weight:900} #av-panel div{gap:8px} #av-panel button{padding:9px 11px;font-size:15.5px;white-space:nowrap} #av-panel .hidden{display:none}
+@media (min-width:700px) and (min-height:700px){ .mq-marca span{font-size:20px} #av-panel button{font-size:20px} }
