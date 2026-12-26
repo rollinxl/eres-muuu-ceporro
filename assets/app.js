@@ -394,6 +394,7 @@ function show(id) {
   document.body.classList.toggle('reac-on', !!S && ['wait', 'vote', 'results', 'end', 'premios'].includes(id));
   if (id === 'credits') Creditos.abre(); else if (typeof Creditos !== 'undefined') Creditos.cierra();
   if (typeof AguaVa !== 'undefined') id === 'aguava' ? AguaVa.abre() : AguaVa.cierra();
+  if (typeof Tiro !== 'undefined') Tiro.pantalla(id);
   if (id === 'avatar') requestAnimationFrame(() => { const c = $('#avatars .sel'); if (c) c.scrollIntoView({ block: 'center' }); syncThumb(); });
   if (id === 'join' && !nube) { Net.discover(); renderRooms([]); } else Net.stopDiscover();
   rieles();
@@ -430,7 +431,7 @@ window.onBack = function () {
   if (homeMenu.classList.contains('open')) { closeMenu(); return 'ok'; }
   if (current === 'home') return 'exit';
   if (S && rest === 'edit') { rest = 'ready'; render(true); return 'ok'; }
-  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', minis: 'home', aguava: 'minis', juego: 'mode', create: 'juego', crearp: 'juego', join: 'mode' };
+  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', minis: 'home', aguava: 'minis', tiro: 'minis', reja: 'tiro', rejatop: 'tiro', juego: 'mode', create: 'juego', crearp: 'juego', join: 'mode' };
   if (backTo[current]) { show(backTo[current]); return 'ok'; }
   askLeave(); return 'ok';
 };
@@ -921,10 +922,10 @@ const DOS = (() => {
   const marco = !A && window.parent !== window;
   const di = o => window.parent.postMessage(o, location.origin);
   const LEMAS = { avatar: 'Elige quién eres y pon tu nombre', mode: 'Monta el alboroque o apúntate a uno', juego: '¿A qué jugamos?', crearp: 'Pinta y calla', create: 'Pon el alboroque a tu gusto', join: 'Busca el convite y ¡pa\' dentro!',
-    settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha', minis: 'Minijuegos', aguava: '¡Agua va! ¡Cuidao con la cabeza!' };
+    settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha', minis: 'Minijuegos', aguava: '¡Agua va! ¡Cuidao con la cabeza!', tiro: 'Tiro de reja', rejatop: 'Los más brutos tirando la reja' };
   let P = null, on = false, antes = '';
   function toca() {
-    if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home' || current === 'aguava') return false;
+    if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home' || current === 'aguava' || current === 'reja') return false;
     const alto = P.h - P.bottom;
     if (alto < 250) return false;
     // si la mitad de abajo es apaisada cabe todo; si es casi cuadrada, solo se parte durante la partida

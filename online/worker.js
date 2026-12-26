@@ -1,11 +1,13 @@
 /* SERVIDOR DE PARTIDAS POR INTERNET (Cloudflare Workers + Durable Objects)
  * - La web del juego se sirve tal cual desde assets/.
  * - Cada alboroque es un objeto «Sala» con su árbitro: el mismo assets/arbitro.js que usa el móvil en modo wifi.
+ * - El ranking del tiro de reja es un único objeto «Marcas».
  * - Todo se guarda al momento, así que la sala puede dormirse entre mensajes. Media hora sin nadie dentro y se borra entera. */
 import '../assets/questions.js';
 import '../assets/arbitro.js';
 import '../assets/palabras.js';
 import '../assets/pinta.js';
+import '../assets/reja.js';
 
 const PALABRAS = ('AJO BOTA MIGA QUESO CEPA TRILLA PISTO GACHA MULA CABRA OVEJA GORRINO ERA PARRA TINAJA ALBARCA BOINA GARROTA MOLINO CARRO ' +
   'JARRA TORTA VINO UVA OLIVA TRIGO PAJA CORRAL GALLO LIEBRE PERDIZ CONEJO MANTA CENCERRO BOTIJO SARTEN CAZO MORTERO LUMBRE CHORIZO ' +
@@ -31,6 +33,10 @@ export default {
         if (r.status !== 409) return json({ error: 'petición mala' }, 400);
       }
       return json({ error: 'no quedan códigos' }, 503);
+    }
+    if (url.pathname === '/api/reja') {
+      if (req.method !== 'GET' && req.method !== 'POST') return json({ error: 'método' }, 405);
+      return env.MARCAS.get(env.MARCAS.idFromName('reja')).fetch(req);
     }
     const m = url.pathname.match(/^\/api\/sala\/([^/]+)$/);
     if (m) {
@@ -130,4 +136,29 @@ export class Sala {
   async webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} await this.fuera(ws); }
   async webSocketError(ws) { await this.fuera(ws); }
   async fuera(ws) { if (this.A) { this.A.leave(this.cid(ws)); await this.guardar(); } }
+}
+
+/* Ranking del tiro de reja. El móvil manda ángulo y fuerza, y los metros se calculan aquí: nadie puede apuntarse un tiro imposible.
+ * Una marca por mote y aparato (la mejor). Se guardan las 200 mejores y se enseñan 50. */
+export class Marcas {
+  constructor(ctx) { this.ctx = ctx; this.top = []; this.ritmo = new Map(); ctx.blockConcurrencyWhile(async () => { this.top = (await ctx.storage.get('top')) || []; }); }
+  lista(x) { return json({ top: this.top.slice(0, 50).map(r => ({ m: r.m, p: r.p, d: r.d })), ...x }); }
+  frena(ip) {                                        // como mucho 20 marcas por minuto desde el mismo sitio
+    const now = Date.now(); if (this.ritmo.size > 2000) this.ritmo.clear();
+    const l = (this.ritmo.get(ip) || []).filter(t => now - t < 60000); l.push(now); this.ritmo.set(ip, l); return l.length > 20;
+  }
+  async fetch(req) {
+    if (req.method === 'GET') return this.lista();
+    if (this.frena(req.headers.get('CF-Connecting-IP') || '')) return json({ error: 'despacio' }, 429);
+    const t = await req.text(); let q; if (t.length < 1000) try { q = JSON.parse(t); } catch (e) {}
+    const mote = q && typeof q.mote === 'string' ? q.mote.replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14) : '';
+    if (!mote || typeof q.id !== 'string' || q.id.length < 8 || !Number.isFinite(q.a) || !Number.isFinite(q.f)) return json({ error: 'petición mala' }, 400);
+    const id = q.id.slice(0, 60), [a, f] = REJA.redondo(q.a, q.f), n = { i: id, m: mote, p: q.p === 'b' ? 'b' : 'a', d: REJA.mide(a, f).d, t: Date.now() };
+    const mio = r => r.i === id && r.m.toLowerCase() === mote.toLowerCase(), v = this.top.find(mio);
+    if (!v || n.d > v.d) {
+      const top = this.top.filter(r => !mio(r)); top.push(n); top.sort((x, y) => y.d - x.d || x.t - y.t);
+      this.top = top.slice(0, 200); await this.ctx.storage.put('top', this.top);
+    }
+    const i = this.top.findIndex(mio); return this.lista({ puesto: i < 0 ? null : i + 1 });
+  }
 }

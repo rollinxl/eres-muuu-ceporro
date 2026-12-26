@@ -235,6 +235,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vertical(boolean si) {
             runOnUiThread(() -> setRequestedOrientation(si ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER));
         }
+        /** Lo mismo, pero tumbao (tiro de reja): vale para los dos lados. */
+        @JavascriptInterface public void horizontal(boolean si) {
+            runOnUiThread(() -> setRequestedOrientation(si ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER));
+        }
         @JavascriptInterface public void exitApp() { runOnUiThread(MainActivity.this::finish); }
     }
 }

@@ -15,7 +15,7 @@ const AguaVa = (function () {
   const YO = [[362, 628, 182, 619], [375, 612, 180, 604], [386, 611, 207, 603], [461, 488, 231, 479]];   // quieto, izquierda, derecha, susto
   const TIPOS = Object.keys(COSAS), EM = 0.345;                       // tamaño del de arriba
   const $1 = s => document.querySelector(s);
-  const lienzo = $1('#av-lienzo'), g = lienzo.getContext('2d'), panel = $1('#av-panel'), marcador = $1('#av-puntos'), record = $1('#av-record');
+  const lienzo = $1('#av-lienzo'), g = lienzo.getContext('2d'), panel = $1('#av-panel'), marcador = $1('#av-puntos');
   const fotos = {};
   const foto = n => { let i = fotos[n]; if (!i) { i = fotos[n] = new Image(); i.src = 'img/av-' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   const mezcla = (a, b, u) => a + (b - a) * u, az = (a, b) => a + Math.random() * (b - a);
@@ -29,7 +29,7 @@ const AguaVa = (function () {
     yo = { s: 2, x: SITIOS[2], de: SITIOS[2], t: 9, lado: 1 }; malo = { x: SITIOS[0], de: SITIOS[0], a: SITIOS[0], t: 0, dura: 1, mira: 1, tipo: 'gorrino', sitio: 2, soltao: true, anda: 0 };
     objs = []; motas = []; letras = []; puntos = tirados = 0; temblor = tf = 0; marca();
   }
-  function marca() { marcador.textContent = puntos + '/' + META; record.textContent = mejor >= META ? '¡Conseguío!' : 'Récord ' + mejor; }
+  function marca() { marcador.textContent = puntos + '/' + META; }
   const dif = () => Math.min(1, tirados / (META - 1));
 
   /* ----- el de arriba: elige objeto y sitio, anda hasta allí y lo suelta ----- */
@@ -80,7 +80,7 @@ const AguaVa = (function () {
     motas.push({ tipo: o.tipo === 'gorrino' ? 'gorrino' : o.tipo === 'boina' ? 'vuela' : 'nada', x: o.x, y: suelo() - alto * 0.8, vx: (yo.s > 2 ? -1 : 1) * 420, vy: -500, g: 1700, t: 0, dura: 1.2, mira: yo.s > 2 ? -1 : 1 });
     if (o.tipo === 'barril') { o.x = yo.x; for (let i = 0; i < 9; i++) motas.push({ tipo: 'tabla', x: o.x, y: suelo() - alto * 0.8, vx: az(-420, 420), vy: az(-600, -150), g: 1900, r: az(24, 40), t: 0, dura: 0.9, giro: az(-12, 12), c: i % 4 ? '#b97a3d' : '#55525c' }); }
     const n = puntos, c = COSAS[o.tipo];
-    setTimeout(() => { if (vivo && fase === 'perdio') cartel(c.da, `T'ha caío ${c.adj} encima. ${n ? 'Has esquivao ' + n + '.' : 'Y a la primera, ceporro.'}`, 'Otra vez'); }, 1100);
+    setTimeout(() => { if (vivo && fase === 'perdio') cartel(c.da, `T'ha caío ${c.adj} encima. ${n ? 'Has esquivao ' + n + '.' : 'Y a la primera, ceporro.'}${mejor > n ? ' Tu récord: ' + mejor + '.' : ''}`, 'Otra vez'); }, 1100);
   }
   function gana() {
     fase = 'gano'; tf = 0; objs = []; guardaRecord(); SON.toca('jota'); buzz([60, 40, 60]);
