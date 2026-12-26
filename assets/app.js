@@ -147,7 +147,7 @@ const Nube = (function () {
   return {
     get code() { return code; },
     enlace: () => ONLINE.url + '/?sala=' + code,
-    async crear(m) { const r = await pide('crear', { method: 'POST', body: JSON.stringify(m) }); return r.status === 200 ? r.d.code : null; },
+    async crear(m) { const r = await pide('crear', { method: 'POST', body: JSON.stringify(m) }); return r.status === 200 && r.d.code ? r.d : null; },
     connect(c) { code = c; intentos = 0; entra(); },
     send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); },
     disconnect() { code = ''; cierra(); },
@@ -172,14 +172,15 @@ let awardsOn = false;      // los premios ya han salido en este final
 let rest = null;           // entre piezas: 'edit' (cambiando avatar o ajustes) o 'ready' (de vuelta en la espera)
 
 /* ===================== ÁRBITRO ===================== */
-function hostCreate(room) {
+function hostCreate(room, juego) {
   let reloj = null;
-  H = new Arbitro({
-    send: (cid, m) => { if (cid !== 'local') Net.sendTo(cid, m); },
-    all: m => { Net.broadcast(m); if (m.t === 'state') onState(m); else if (m.t === 'answers') onAnswers(m); else if (m.t === 'reac') onReac(m); },
+  const HIST = juego === 'pinta' ? 'histp' : 'hist';
+  H = nuevoArbitro({
+    send: (cid, m) => { if (cid !== 'local') Net.sendTo(cid, m); else if (juego === 'pinta') PINTA.recibe(m); },
+    all: m => { Net.broadcast(m); if (m.t === 'state') onState(m); else if (m.t === 'answers') onAnswers(m); else if (m.t === 'reac') onReac(m); else if (juego === 'pinta') PINTA.recibe(m); },
     timer: ms => { clearTimeout(reloj); if (ms != null) reloj = setTimeout(() => H && H.tick(), ms); },
-    hist: l => { if (l) store.set('hist', l); return store.get('hist', []); },   // memoria entre partidas y salas
-  }, { room, settings: { target: settings.target, time: settings.time, cats: playCats() } });
+    hist: l => { if (l) store.set(HIST, l); return store.get(HIST, []); },   // memoria entre partidas y salas
+  }, { room, settings: juego === 'pinta' ? PINTA.ajustes() : { target: settings.target, time: settings.time, cats: playCats() } });
   myPid = H.addPlayer(me.key, me.name, me.avatar, 'local').id;
   Net.host(room);
   H.push();
@@ -201,7 +202,7 @@ window.onNative = function (s) {
     case 'pantalla': DOS.pantalla(ev.p); break;
     case 'connected':
       lastConn = { ip: ev.ip, port: ev.port }; hideOverlay(); Net.stopDiscover();
-      red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
+      red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar, v: 1 });   // v: sabe jugar a «Pinta y calla»
       break;
     case 'connectError': overlay('No hay manera de unirse a ese convite (' + ev.error + ')', [['Vale', hideOverlay]], 'triste'); break;
     case 'msg': {
@@ -210,6 +211,7 @@ window.onNative = function (s) {
       else if (m.t === 'state') onState(m);
       else if (m.t === 'answers') onAnswers(m);
       else if (m.t === 'reac') onReac(m);
+      else if (m.t === 'palabra' || m.t === 'trazo' || m.t === 'dibujo') PINTA.recibe(m);
       else if (m.t === 'lleno') overlay('Ese alboroque está hasta los topes', [['Vale', goHome]], 'jarra');
       break;
     }
@@ -263,6 +265,7 @@ function onState(st) {
   S = st;
   document.body.classList.toggle('is-host', soyJefe());
   if (st.timeLeft) localDeadline = Date.now() + st.timeLeft;
+  if (st.juego === 'pinta') PINTA.estado(st, changed);
   if (changed) {
     // partida nueva: las rondas vuelven a empezar por la 1, así que lo enviado antes ya no cuenta
     if (st.phase === 'lobby') { submittedRound = votedRound = -1; answers = { round: -1, list: [] }; }
@@ -289,6 +292,7 @@ function render(changed) {
   if (!S) return;
   const meP = S.players.find(p => p.id === myPid);
   const inRound = meP && meP.inRound;
+  if (S.juego === 'pinta' && S.phase !== 'lobby') { PINTA.render(changed); return; }
   // Entre pieza y pieza cada uno está a lo suyo: no se le saca de donde esté hasta que empiece la siguiente
   if (S.phase === 'lobby' && (rest === 'edit' || current === 'premios')) return;
   if (S.phase === 'end' && (rest === 'edit' || (awardsOn && !rest))) return;
@@ -299,6 +303,8 @@ function render(changed) {
       renderInvite();
       const dentro = S.players.filter(p => p.connected).length;
       $('#lobby-n').textContent = S.players.length;
+      $('#s-lobby').classList.remove('cuad');
+      if (S.juego === 'pinta') { PINTA.sala(); fitSala(); setTimeout(fitSala, 120); break; }
       $('#lobby-players').classList.toggle('dos', S.players.length > 3);
       $('#lobby-players').innerHTML = S.players.map(p => pRow(p)).join('') + (dentro < 3 ? '<p class="sala-faltan">Mejor con 3 o más. ¡Que venga gente!</p>' : '');
       const catTxt = S.settings.cats.length === Object.keys(CATS).length ? 'Mezcla de todo' : S.settings.cats.map(c => ic(CATS[c].ico) + ' ' + esc(CATS[c].n)).join(', ');
@@ -423,7 +429,7 @@ window.onBack = function () {
   if (homeMenu.classList.contains('open')) { closeMenu(); return 'ok'; }
   if (current === 'home') return 'exit';
   if (S && rest === 'edit') { rest = 'ready'; render(true); return 'ok'; }
-  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', create: 'mode', join: 'mode' };
+  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', juego: 'mode', create: 'juego', crearp: 'juego', join: 'mode' };
   if (backTo[current]) { show(backTo[current]); return 'ok'; }
   askLeave(); return 'ok';
 };
@@ -522,12 +528,14 @@ function enlaceEnBarra(code) {
 }
 function unirNube(code) { enlaceEnBarra(code); store.set('sala', code); overlay('Uniéndote al convite…', [['Déjalo', () => { hideOverlay(); Nube.disconnect(); }]]); Nube.connect(code); }
 let creando = false;
-async function crearNube(room) {
+async function crearNube(room, juego) {
   if (creando) return;
   creando = true; overlay('Montando el alboroque…', []);
-  const code = await Nube.crear({ key: me.key, room, settings: { target: settings.target, time: settings.time, cats: playCats() }, hist: store.get('hist', []) });
+  const pin = juego === 'pinta';
+  const r = await Nube.crear({ key: me.key, room, settings: pin ? PINTA.ajustes() : { target: settings.target, time: settings.time, cats: playCats() }, hist: store.get(pin ? 'histp' : 'hist', []) });
   creando = false;
-  if (code) unirNube(code);
+  if (r && pin && r.juego !== 'pinta') overlay('El servidor de internet todavía no tiene «Pinta y calla».\nDe momento, jugadlo en la misma wifi.', [['Vale', hideOverlay]]);
+  else if (r) unirNube(r.code);
   else overlay('No se ha podido montar el alboroque por internet\nMira si tienes conexión y prueba otra vez.', [['Vale', hideOverlay]]);
 }
 $('#b-code').onclick = () => { const c = limpiaCodigo($('#in-code').value); if (c) unirNube(c); else toast('El código es una palabra y tres números, tipo AJO-472'); };
@@ -576,7 +584,7 @@ function onReac(m) {
   SON.toca(m.e);
   document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
 }
-$('#b-create').onclick = () => { if (needName()) return; $('#in-room').value = 'Casa de ' + me.name; renderSettings(); show('create'); };
+$('#b-create').onclick = () => { if (!needName()) show('juego'); };
 $('#b-join').onclick = () => { if (needName()) return; if (nube && !$('#in-code').value) $('#in-code').value = store.get('sala', ''); show('join'); };
 
 /* ----- ajustes ----- */
@@ -790,9 +798,9 @@ function showAwards() {
   }
   at(t, () => scr.classList.add('done'));
 }
-function confetti() {
+function confetti(donde = '#pm-conf') {
   const col = ['#E8A317', '#A3213A', '#5E7F1E', '#2E6FB7', '#FFF6E0'];
-  $('#pm-conf').innerHTML = Array.from({ length: 46 }, (_, i) =>
+  $(donde).innerHTML = Array.from({ length: 46 }, (_, i) =>
     `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${col[i % 5]};animation-delay:${(Math.random() * 1.6).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 2).toFixed(2)}s"></i>`).join('');
 }
 /* «¡Otra pieza!»: el anfitrión vuelve a montar el alboroque y los demás a elegir avatar, sin que nadie salga del convite. */
@@ -804,7 +812,7 @@ function otraPieza() {
 }
 function backToConvite() {
   if (!S || rest !== 'edit') return false;
-  red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar });
+  red().send({ t: 'hello', key: me.key, name: me.name, avatar: me.avatar, v: 1 });
   rest = 'ready'; render(true);
   return true;
 }
@@ -824,7 +832,8 @@ function buzz(p) { if (!prefs.vib) return; try { navigator.vibrate && navigator.
 setInterval(() => {
   if (!S) return;
   const left = Math.max(0, Math.ceil((localDeadline - Date.now()) / 1000));
-  if (S.phase === 'answer') {
+  if (S.juego === 'pinta') { if (S.phase !== 'lobby') PINTA.reloj(left); }
+  else if (S.phase === 'answer') {
     const t = $('#t-answer'); t.textContent = left; t.classList.toggle('hurry', left <= 5);
     $('#t-wait').textContent = left ? `(${left} s)` : '';
     if (left <= 5 && left > 0 && left !== lastBeep && current === 'answer') { lastBeep = left; SON.toca('tic', left);
@@ -886,6 +895,7 @@ function renderInvite() {
   $('#qr-desc').textContent = nube ? 'Este es el código. Mándalo, o que apunten la cámara aquí: se juega sin instalar nada.'
     : hay ? 'Que apunten la cámara aquí (misma wifi) y se abre el juego en Safari. Los Android lo ven en «Únete al convite».'
     : H ? 'Los demás lo verán en «Únete al convite» si están en la misma wifi.' + (S.ips ? ' Tu IP: ' + S.ips : '')
+    : S.juego === 'pinta' ? 'Vete calentando el dedo y elige cuadrilla: con la flecha te pasas a la otra.'
     : 'Vete calentando el dedo, que hay que dibujar. Y acuérdate: se salva quien piensa como la mayoría.';
   $('#qr-url').textContent = nube ? urls[0].replace('https://', '') : urls.join('  ·  ');
   if (inviteShown !== urls.join()) { inviteShown = urls.join(); $('#qr-img').innerHTML = hay ? QR.svg(urls[0]) : ''; }
@@ -909,7 +919,7 @@ const DOS = (() => {
   const A = window.Android && Android.partir ? window.Android : null;
   const marco = !A && window.parent !== window;
   const di = o => window.parent.postMessage(o, location.origin);
-  const LEMAS = { avatar: 'Elige quién eres y pon tu nombre', mode: 'Monta el alboroque o apúntate a uno', create: 'Pon el alboroque a tu gusto', join: 'Busca el convite y ¡pa\' dentro!',
+  const LEMAS = { avatar: 'Elige quién eres y pon tu nombre', mode: 'Monta el alboroque o apúntate a uno', juego: '¿A qué jugamos?', crearp: 'Pinta y calla', create: 'Pon el alboroque a tu gusto', join: 'Busca el convite y ¡pa\' dentro!',
     settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha' };
   let P = null, on = false, antes = '';
   function toca() {
@@ -917,13 +927,14 @@ const DOS = (() => {
     const alto = P.h - P.bottom;
     if (alto < 250) return false;
     // si la mitad de abajo es apaisada cabe todo; si es casi cuadrada, solo se parte durante la partida
-    return P.w > alto * 1.25 || ['answer', 'wait', 'vote', 'results', 'end'].includes(current);
+    return P.w > alto * 1.25 || ['answer', 'wait', 'vote', 'results', 'end', 'pinta', 'pacabo', 'pfinal'].includes(current);
   }
   const ficha = (p, i, x) => Object.assign({ n: p.name, a: (avatarById(p.avatar) || AVATARS[0]).img, i, yo: p.id === myPid, fuera: !p.connected }, x);
   function estado() {
     if (current === 'avatar' || current === 'mode') return { txt: LEMAS[current], solo: 1, gente: [ficha({ id: myPid, name: me.name || (avatarById(me.avatar) || {}).n || '', avatar: me.avatar, connected: true }, '')] };
     if (!S || LEMAS[current]) return { logo: 1, txt: LEMAS[current] || '' };
     if (current === 'lobby') return { grande: 1, txt: (nube && Nube.code) || S.room, medios: 1, gente: S.players.map(p => ficha(p, '')) };
+    if (S.juego === 'pinta') return PINTA.arriba();
     if (S.phase === 'end') return current === 'premios' ? { logo: 1, txt: '¡Entrega de premios!' }
       : { grande: 1, txt: '¡El Ceporro del Pueblo!', solo: (S.loser || []).length < 3, gente: (S.loser || []).map(id => ficha(playerById(id), '')) };
     if (!S.question) return { logo: 1, txt: '' };

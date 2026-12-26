@@ -4,6 +4,8 @@
  * - Todo se guarda al momento, así que la sala puede dormirse entre mensajes. Media hora sin nadie dentro y se borra entera. */
 import '../assets/questions.js';
 import '../assets/arbitro.js';
+import '../assets/palabras.js';
+import '../assets/pinta.js';
 
 const PALABRAS = ('AJO BOTA MIGA QUESO CEPA TRILLA PISTO GACHA MULA CABRA OVEJA GORRINO ERA PARRA TINAJA ALBARCA BOINA GARROTA MOLINO CARRO ' +
   'JARRA TORTA VINO UVA OLIVA TRIGO PAJA CORRAL GALLO LIEBRE PERDIZ CONEJO MANTA CENCERRO BOTIJO SARTEN CAZO MORTERO LUMBRE CHORIZO ' +
@@ -25,7 +27,7 @@ export default {
       for (let i = 0; i < 6; i++) {
         const code = PALABRAS[azar(PALABRAS.length)] + '-' + (100 + azar(900));
         const r = await sala(code).fetch('https://sala/crear', { method: 'POST', body: cuerpo });
-        if (r.status === 200) return json({ code });
+        if (r.status === 200) return json({ code, ...(await r.json()) });
         if (r.status !== 409) return json({ error: 'petición mala' }, 400);
       }
       return json({ error: 'no quedan códigos' }, 503);
@@ -63,7 +65,8 @@ export class Sala {
     this.emptyAt = d.emptyAt; this.tickAt = d.tickAt; this.historial = (await st.get('hist')) || [];
     const answers = {};
     for (const [k, v] of await st.list({ prefix: 'a:' })) if (v.r === d.arb.round) { answers[k.slice(2)] = v.img; this.guardadas.add(k.slice(2) + ':' + v.r); }
-    this.A = new Arbitro(this.io(), { ...d.arb, answers });
+    const dib = await st.get('dib');
+    this.A = nuevoArbitro(this.io(), { ...d.arb, answers, dibujo: dib && dib.r === d.arb.round ? dib.tr : [] });
     // si el servidor se ha reiniciado, puede haber jugadores apuntados cuya conexión ya no existe
     const hay = new Set(this.ctx.getWebSockets().map(ws => this.cid(ws)));
     const idos = Object.values(this.A.players).filter(p => p.connected && !hay.has(p.cid));
@@ -100,12 +103,13 @@ export class Sala {
       let m; try { m = JSON.parse(await req.text()); } catch (e) {}
       if (this.A) return json({}, 409);
       if (!m || typeof m.key !== 'string' || m.key.length < 8) return json({}, 400);
-      const { QUESTIONS } = globalThis.CEPO, textos = new Set(QUESTIONS.map(q => q.q));
+      const juego = m.settings && m.settings.juego === 'pinta' ? 'pinta' : 'ceporro';
+      const textos = new Set(juego === 'pinta' ? globalThis.PALABRAS_PINTA.flat() : globalThis.CEPO.QUESTIONS.map(q => q.q));
       this.historial = (Array.isArray(m.hist) ? m.hist : []).filter(t => textos.delete(t));   // solo preguntas de verdad y sin repetir
       this.histNuevo = true; this.emptyAt = 0; this.tickAt = 0;
-      this.A = new Arbitro(this.io(), { nube: true, boss: m.key.slice(0, 60), room: String(m.room || 'Alboroque').slice(0, 22), settings: m.settings });
+      this.A = nuevoArbitro(this.io(), { nube: true, boss: m.key.slice(0, 60), room: String(m.room || 'Alboroque').slice(0, 22), settings: m.settings });
       await this.guardar();
-      return json({});
+      return json({ juego });
     }
     if (!this.A) return json({ error: 'no existe' }, 404);
     if (req.headers.get('Upgrade') !== 'websocket') return json({ room: this.A.room, n: this.A.vivos().length });
@@ -119,7 +123,9 @@ export class Sala {
     if (!this.A || typeof data !== 'string' || data.length > MAX_MSG) return;
     let m; try { m = JSON.parse(data); } catch (e) { return; }
     this.A.onClient(this.cid(ws), m);
-    if (m && m.t !== 'reac') await this.guardar();
+    if (m && m.t === 'trazo') {      // el dibujo en directo: se guarda aparte y solo al acabar cada trazo
+      if (this.A.dibNuevo) { this.A.dibNuevo = false; await this.ctx.storage.put('dib', { r: this.A.round, tr: this.A.dibujo }); }
+    } else if (m && m.t !== 'reac') await this.guardar();
   }
   async webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch (e) {} await this.fuera(ws); }
   async webSocketError(ws) { await this.fuera(ws); }
