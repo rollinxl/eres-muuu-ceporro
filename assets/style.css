@@ -401,7 +401,7 @@ button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
 .web-back{display:none;position:fixed;z-index:30;left:max(10px,var(--sal));top:max(10px,var(--sat));
   width:48px;height:44px;padding:0;font-size:22px;background:#F7C55A;border-radius:12px}
 body.web[data-screen="settings"] .web-back,body.web[data-screen="mode"] .web-back,body.web[data-screen="join"] .web-back,body.web[data-screen="create"] .web-back,
-body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back,body.web[data-screen="minis"] .web-back,body.web[data-screen="aguava"] .web-back,body.web[data-screen="tiro"] .web-back,body.web[data-screen="reja"] .web-back,body.web[data-screen="rejatop"] .web-back{display:block}
+body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back,body.web[data-screen="minis"] .web-back,body.web[data-screen="aguava"] .web-back,body.web[data-screen="tiro"] .web-back,body.web[data-screen="reja"] .web-back,body.web[data-screen="rejatop"] .web-back,body.web[data-screen="moza"] .web-back{display:block}
 body.web[data-screen="aguava"] .web-back{left:calc(max(8px,calc((100vw - var(--vh,1vh)*62)/2)) + var(--sal) + 11px);top:calc(8px + var(--sat));width:44px;height:38px}
 /* Safari: sin rebote ni zoom al tocar */
 body.web{overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -1063,3 +1063,15 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 /* v1.35 · niveles de «¡Agua va!» */
 .mq-marca span{padding:3px 10px 4px;font-size:15px;font-weight:900} #av-panel div{gap:8px} #av-panel button{padding:9px 11px;font-size:15.5px;white-space:nowrap} #av-panel .hidden{display:none}
 @media (min-width:700px) and (min-height:700px){ .mq-marca span{font-size:20px} #av-panel button{font-size:20px} }
+
+/* ===== v1.36 · a por la moza ===== */
+#mz-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mz-hud{position:absolute;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(10px + var(--sat));display:flex;align-items:center;gap:14px;pointer-events:none} .mz-hud.hidden{display:none} body.web .mz-hud{left:calc(66px + var(--sal))}
+.mz-vidas{flex:none;display:flex;gap:4px} .mz-vidas svg{width:32px;height:29px;overflow:visible} .mz-vidas path{fill:#e0202f;stroke:#17100b;stroke-width:4;stroke-linejoin:round} .mz-vidas .no path{fill:rgba(255,246,224,.55)}
+.mz-prog{flex:1;min-width:0;max-width:420px;margin-left:auto;display:flex;align-items:center} .mz-prog>div{flex:1;height:13px;background:#fdeccb;border:3px solid #17100b;border-radius:9px;position:relative} .mz-prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:#f3a71c;border-radius:6px} .mz-prog i::after{content:'';position:absolute;right:-11px;top:50%;width:16px;height:16px;margin-top:-11px;background:#ffd23d;border:3px solid #17100b;border-radius:50%} .mz-prog img{height:50px;margin:-14px 0 0 -4px;position:relative}
+.mz-bot{position:absolute;bottom:calc(16px + var(--sab));width:88px;height:88px;margin:0;padding:0;border:5px solid #17100b;border-radius:50%;background:#f7ddaf;box-shadow:inset 0 0 0 6px #a8642c,0 5px 0 #17100b;touch-action:none} .mz-bot.i{left:calc(18px + var(--sal))} .mz-bot.d{right:calc(18px + var(--sar))}
+.mz-bot::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M45 30 31 16v8H16v12h15v8Z' fill='%2317100b' stroke='%2317100b' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%} .mz-bot.i::before{transform:scaleX(-1)}
+.mz-bot:active,.mz-bot.dale{transform:translateY(3px);background:#ffe9a8;box-shadow:inset 0 0 0 6px #a8642c,0 2px 0 #17100b} .fin .mz-bot{display:none}
+.fin .av-cartel{top:auto;bottom:calc(22px + var(--sab));transform:translateX(-50%)}
+@media (orientation:landscape){ .fin .av-cartel{left:calc(16px + var(--sal));bottom:auto;top:50%;transform:translateY(-50%);width:min(38vw,440px)} }
+@media (min-width:700px) and (min-height:700px){ .mz-bot{width:124px;height:124px} .mz-vidas svg{width:48px;height:43px} .mz-prog img{height:74px} .mz-prog>div{height:18px} }
