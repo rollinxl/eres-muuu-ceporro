@@ -18,6 +18,7 @@
     <div class="hm-shade" id="hm-shade"></div>
     <div class="hm-items">
       <button class="hm-item" id="b-howto"><span>INSTRUCCIONES</span><img class="ico" src="icons/garrota.webp" alt=""></button>
+      <button class="hm-item" data-go="minis"><span>MINIJUEGOS</span><img class="ico" src="icons/bota.webp" alt=""></button>
       <button class="hm-item" data-go="settings"><span>AJUSTES</span><img class="ico" src="icons/navaja.webp" alt=""></button>
       <button class="hm-item" data-go="ranking"><span>RANKING</span><img class="ico" src="icons/queso.webp" alt=""></button>
       <button class="hm-item" data-go="credits"><span>CRÉDITOS</span><img class="ico" src="icons/oveja.webp" alt=""></button>
@@ -96,7 +97,25 @@
   <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
   <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
   <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
-  <small class="cj-ver">Versión 1.30</small>
+  <small class="cj-ver">Versión 1.31</small>
+</section>
+
+<!-- MINIJUEGOS -->
+<section id="s-minis" class="screen pergamino">
+  <h2 class="pg-tit"><img src="icons/bota.webp" alt="">Minijuegos</h2>
+  <div class="pg-caja"><div class="pg-lista jg">
+    <button class="jg-op r" data-go="aguava"><img class="mj" src="img/av-gorrino.webp" alt=""><span><b>¡Agua va!</b><small>En la cooperativa te tiran barriles, boinas y gorrinos. Esquiva 30 y ganas. Pa' uno solo.</small></span></button>
+  </div><i class="riel"><b></b></i></div>
+</section>
+
+<!-- MINIJUEGO DE LA COOPERATIVA -->
+<section id="s-aguava" class="screen maqui" aria-label="¡Agua va!">
+  <div class="mq-tit"><b>¡Agua va!</b><small>La cooperativa</small></div>
+  <div class="mq-cuenta"><b id="av-puntos">0/30</b><small id="av-record"></small></div>
+  <div class="mq-cristal"><canvas id="av-lienzo"></canvas>
+    <div id="av-panel" class="av-cartel hidden"><b></b><p></p><div><button id="av-ya" class="big"></button><button id="av-salir">Salir</button></div></div></div>
+  <button id="av-izq" class="mq-bot i" aria-label="Izquierda"></button>
+  <button id="av-der" class="mq-bot d" aria-label="Derecha"></button>
 </section>
 
 <!-- ¿A QUÉ JUGAMOS? -->
@@ -326,5 +345,6 @@
 <script src="app.js"></script>
 <script src="pinta-ui.js"></script>
 <script src="creditos.js"></script>
+<script src="aguava.js"></script>
 </body>
 </html>

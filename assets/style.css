@@ -401,7 +401,7 @@ button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
 .web-back{display:none;position:fixed;z-index:30;left:max(10px,var(--sal));top:max(10px,var(--sat));
   width:48px;height:44px;padding:0;font-size:22px;background:#F7C55A;border-radius:12px}
 body.web[data-screen="settings"] .web-back,body.web[data-screen="mode"] .web-back,body.web[data-screen="join"] .web-back,body.web[data-screen="create"] .web-back,
-body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back{display:block}
+body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back,body.web[data-screen="minis"] .web-back,body.web[data-screen="aguava"] .web-back{display:block}
 /* Safari: sin rebote ni zoom al tocar */
 body.web{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body.web *{-webkit-tap-highlight-color:transparent}
@@ -1015,3 +1015,28 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 .pn-caras div{padding:4px 5px 0} .pn-caras .big-av,.pn-esp .big-av{box-sizing:border-box;margin:0 auto 6px;border-width:3px;box-shadow:0 0 0 3px var(--ink)}
 @media (orientation:landscape) and (max-width:720px){ .pn-marc{gap:6px} .pn-e{gap:3px;padding:2px 5px} .pn-e .ic{width:21px;height:21px} .pn-e b{font-size:21px} .pin .pn-tools{gap:6px} .pin #pn-colores{gap:4px} .pin #pn-colores button{width:25px;height:25px;border-width:2px;outline-width:2px} }
 @media (orientation:landscape){ .pin .pn-top b{white-space:normal;line-height:1.05} } @media (orientation:landscape) and (max-width:1300px){ .pn-e u{display:none} .pn-e span{font-size:16px} }
+
+/* ===== v1.31 · minijuegos: maquinita tipo Game & Watch ===== */
+.jg-op .mj{flex:none;width:76px;height:64px;object-fit:contain}
+.home-menu.open .hm-item:nth-child(5){transition-delay:.16s}
+.screen.maqui{padding:calc(10px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal))!important;overflow:hidden;touch-action:none;-webkit-touch-callout:none;gap:10px;height:calc(var(--vh,1vh)*100);bottom:auto;
+  background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 40%,rgba(23,16,11,.16)),#b3122a}
+.maqui.on{display:grid;grid-template:"t c" auto "p p" minmax(0,1fr) "i d" auto/1fr 1fr}
+.mq-tit{grid-area:t} .mq-cuenta{grid-area:c;text-align:right} .mq-cristal{grid-area:p} .mq-bot.i{grid-area:i;justify-self:start} .mq-bot.d{grid-area:d;justify-self:end}
+.mq-tit,.mq-cuenta{color:#fff6e0;line-height:1.05;pointer-events:none} .mq-tit b,.mq-cuenta b{display:block;font-family:"Arial Black",Impact,sans-serif;font-weight:900;font-size:25px;text-shadow:0 3px 0 #17100b;white-space:nowrap} .mq-tit b{color:#ffd23d} .maqui small{font-size:13px;font-weight:800;opacity:.95}
+.mq-cristal{position:relative;justify-self:center;align-self:center;width:100%;height:100%;max-height:calc((100vw - 24px)*1.89);box-sizing:border-box;border:5px solid #17100b;border-radius:18px;overflow:hidden;background:#0098fd;box-shadow:0 0 0 4px #f3c53d,0 6px 0 4px #17100b}
+#av-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mq-bot{width:min(38vw,190px);height:76px;padding:0;margin:6px 6px 4px;border:4px solid #17100b;border-radius:40px;background:#f3c53d;box-shadow:0 6px 0 #17100b;display:grid;place-items:center;touch-action:none}
+.mq-bot::before{content:'';border:solid transparent;border-width:17px 0 17px 28px;border-left-color:#17100b} .mq-bot.i::before{transform:scaleX(-1)}
+.mq-bot:active,.mq-bot.dale{transform:translateY(5px);box-shadow:0 1px 0 #17100b;background:#ffe07a}
+.av-cartel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);box-sizing:border-box;padding:14px 16px 16px;text-align:center;background:#fdeccb;border:4px solid #17100b;border-radius:18px;box-shadow:0 6px 0 #17100b}
+.av-cartel>b{display:block;font-family:"Arial Black",Impact,sans-serif;font-size:27px;line-height:1.05;color:#b3122a} .av-cartel p{margin:7px 0 12px;font-size:15.5px;font-weight:700;line-height:1.25} .av-cartel div{display:flex;justify-content:center;gap:10px} .av-cartel button{width:auto;margin:0;padding:9px 18px;font-size:17px}
+body.web .maqui .mq-tit{padding-left:56px}
+@media (orientation:landscape){
+  .maqui.on{grid-template:"t p c" auto "i p d" minmax(0,1fr)/minmax(0,1fr) auto minmax(0,1fr);gap:8px 14px}
+  .mq-cristal{--al:calc(var(--vh,1vh)*100 - 28px - var(--sat) - var(--sab));max-height:none;height:var(--al);width:min(calc(var(--al)*1.1),52vw)}
+  .mq-bot{align-self:end;justify-self:center!important;width:min(42vh,21vw,170px);height:min(42vh,21vw,170px);margin:0 0 8px;border-radius:50%}
+  .mq-tit b,.mq-cuenta b{font-size:clamp(19px,3.1vw,38px)} .mq-tit,.mq-cuenta{text-align:center} body.web .maqui .mq-tit{padding:44px 0 0}
+}
+@media (min-width:700px) and (min-height:700px){ .mq-tit b,.mq-cuenta b{font-size:36px} .maqui small{font-size:19px} .av-cartel{width:min(80%,480px)} .av-cartel>b{font-size:38px} .av-cartel p{font-size:21px} .av-cartel button{font-size:22px} .jg-op .mj{width:110px;height:90px} }
+@media (orientation:landscape) and (max-height:350px){ .home-menu,.hm-items{gap:4px} .hm-item{padding:2px 3px 2px 12px;font-size:12px} .hm-item .ico{width:32px;height:32px} .hm-toggle{width:46px;height:46px} }
