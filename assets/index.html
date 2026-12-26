@@ -97,7 +97,7 @@
   <div id="cr-tit" class="cj-tit" role="img"><u></u><small></small><b></b></div>
   <div class="cj-cuenta"><span class="sr">Saltos: </span><span id="cr-cuenta">0</span></div>
   <p id="cr-ayuda" class="cj-ayuda"><b>Toca:</b> saltico · <b>Mantén apretao:</b> salto grande</p>
-  <small class="cj-ver">Versión 1.36</small>
+  <small class="cj-ver">Versión 1.38</small>
 </section>
 
 <!-- MINIJUEGOS -->
@@ -106,7 +106,7 @@
   <div class="pg-caja"><div class="pg-lista jg">
     <button class="jg-op r" data-go="aguava"><img class="mj" src="img/av-gorrino.webp" alt=""><span><b>¡Agua va!</b><small>En la cooperativa te tiran barriles, boinas y gorrinos. Cada 30 esquivaos, subes de nivel y él se vuelve más pillo.</small></span></button>
     <button class="jg-op" data-go="tiro"><img class="mj" src="img/tr-b-2.webp" alt=""><span><b>Tiro de reja</b><small>Inclinación y fuerza: a ver quién manda la reja más lejos. Con ranking de todos.</small></span></button>
-    <button class="jg-op r" data-go="moza"><img class="mj" src="img/mz-moza.webp" alt=""><span><b>A por la moza</b><small>Corre hasta Minaya a por ella y esquiva las guantás de los forzuos.</small></span></button>
+    <button class="jg-op r" data-go="moza"><img class="mj" src="img/mz-moza.webp" alt=""><span><b>A por la moza</b><small>Corre hasta Minaya a por ella y esquiva tollinas y galeras. Coge monedicas pa convidarla o comprarte un traje.</small></span></button>
   </div><i class="riel"><b></b></i></div>
 </section>
 
@@ -152,10 +152,17 @@
 <!-- A POR LA MOZA -->
 <section id="s-moza" class="screen campo" aria-label="A por la moza">
   <canvas id="mz-lienzo"></canvas>
-  <div id="mz-hud" class="mz-hud"><div id="mz-vidas" class="mz-vidas" role="img"></div><div class="mz-prog" role="img" aria-label="Camino a Minaya"><div><i id="mz-va"></i></div><img src="img/mz-meta.webp" alt=""></div></div>
+  <div id="mz-hud" class="mz-hud"><span id="mz-nivel" class="mz-nivel"></span><span id="mz-mon" class="mz-nivel mz-mon"><img src="img/mz-moneda.webp" alt="Monedicas: "><b>0</b></span><div id="mz-vidas" class="mz-vidas" role="img"></div><div class="mz-prog" role="img" aria-label="Camino a Minaya"><div><i id="mz-va"></i></div><img src="img/mz-meta.webp" alt=""></div></div>
   <button id="mz-izq" class="mz-bot i" aria-label="Izquierda"></button>
   <button id="mz-der" class="mz-bot d" aria-label="Derecha"></button>
-  <div id="mz-panel" class="av-cartel hidden"><b></b><p></p><div><button id="mz-ya" class="big"></button><button id="mz-salir">Salir</button></div></div>
+  <div id="mz-panel" class="av-cartel hidden"><b></b><p></p><span id="mz-bolsa" class="mz-bolsa"></span><div><button id="mz-ya" class="big"></button><button id="mz-ronda" class="hidden">Convídala · 25</button><button id="mz-otro" class="hidden">Desde el 1</button><button id="mz-ropa">Trajes</button><button id="mz-salir">Salir</button></div></div>
+</section>
+<section id="s-ropa" class="screen pergamino">
+  <h2 class="pg-tit"><img src="img/mz-moneda.webp" alt="">Los trajes del mozo</h2>
+  <div class="pg-caja"><div class="pg-lista">
+    <div class="rp-top"><span id="rp-bolsa" class="mz-bolsa"></span><button id="rp-ya" class="tr-sec">¡A correr!</button></div>
+    <div id="rp-lista" class="rp-lista" role="group" aria-label="Elige traje"></div>
+  </div><i class="riel"><b></b></i></div>
 </section>
 
 <!-- ¿A QUÉ JUGAMOS? -->

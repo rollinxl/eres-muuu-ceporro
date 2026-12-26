@@ -432,7 +432,7 @@ window.onBack = function () {
   if (homeMenu.classList.contains('open')) { closeMenu(); return 'ok'; }
   if (current === 'home') return 'exit';
   if (S && rest === 'edit') { rest = 'ready'; render(true); return 'ok'; }
-  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', minis: 'home', aguava: 'minis', tiro: 'minis', reja: 'tiro', rejatop: 'tiro', moza: 'minis', juego: 'mode', create: 'juego', crearp: 'juego', join: 'mode' };
+  const backTo = { avatar: 'home', mode: 'avatar', settings: 'home', ranking: 'home', credits: 'home', minis: 'home', aguava: 'minis', tiro: 'minis', reja: 'tiro', rejatop: 'tiro', moza: 'minis', ropa: 'moza', juego: 'mode', create: 'juego', crearp: 'juego', join: 'mode' };
   if (backTo[current]) { show(backTo[current]); return 'ok'; }
   askLeave(); return 'ok';
 };
@@ -923,7 +923,7 @@ const DOS = (() => {
   const marco = !A && window.parent !== window;
   const di = o => window.parent.postMessage(o, location.origin);
   const LEMAS = { avatar: 'Elige quién eres y pon tu nombre', mode: 'Monta el alboroque o apúntate a uno', juego: '¿A qué jugamos?', crearp: 'Pinta y calla', create: 'Pon el alboroque a tu gusto', join: 'Busca el convite y ¡pa\' dentro!',
-    settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha', minis: 'Minijuegos', aguava: '¡Agua va! ¡Cuidao con la cabeza!', tiro: 'Tiro de reja', moza: 'A por la moza', rejatop: 'Los más brutos tirando la reja' };
+    settings: 'Ajustes', ranking: 'Los más ceporros de este móvil', credits: 'Hecho en La Mancha', minis: 'Minijuegos', aguava: '¡Agua va! ¡Cuidao con la cabeza!', tiro: 'Tiro de reja', moza: 'A por la moza', ropa: 'Los trajes del mozo', rejatop: 'Los más brutos tirando la reja' };
   let P = null, on = false, antes = '';
   function toca() {
     if (!P || prefs.dos === 'no' || (prefs.dos !== 'si' && !P.medio) || current === 'home' || current === 'aguava' || current === 'reja' || current === 'moza') return false;
