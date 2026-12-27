@@ -402,7 +402,7 @@ button.modebtn:active .ico{transform:rotate(-8deg) scale(1.08)}
   width:48px;height:44px;padding:0;font-size:22px;background:#F7C55A;border-radius:12px}
 body.web[data-screen="settings"] .web-back,body.web[data-screen="mode"] .web-back,body.web[data-screen="join"] .web-back,body.web[data-screen="create"] .web-back,
 body.web[data-screen="ranking"] .web-back,body.web[data-screen="credits"] .web-back,body.web[data-screen="minis"] .web-back,body.web[data-screen="aguava"] .web-back,body.web[data-screen="tiro"] .web-back,body.web[data-screen="reja"] .web-back,body.web[data-screen="rejatop"] .web-back,body.web[data-screen="moza"] .web-back,body.web[data-screen="ropa"] .web-back{display:block}
-body.web[data-screen="aguava"] .web-back{left:calc(max(8px,calc((100vw - var(--vh,1vh)*62)/2)) + var(--sal) + 11px);top:calc(8px + var(--sat));width:44px;height:38px}
+@media (orientation:landscape){ body.web[data-screen="aguava"] .web-back{left:calc(max(0px,calc((100vw - var(--vh,1vh)*62)/2)) + 10px)} }
 /* Safari: sin rebote ni zoom al tocar */
 body.web{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body.web *{-webkit-tap-highlight-color:transparent}
@@ -1020,24 +1020,21 @@ button.sala-img:active{transform:scale(.96);box-shadow:none} button.sala-img:dis
 /* ===== v1.31 · minijuegos: maquinita tipo Game & Watch ===== */
 .jg-op .mj{flex:none;width:76px;height:64px;object-fit:contain}
 .home-menu.open .hm-item:nth-child(5){transition-delay:.16s}
-.screen.maqui{--lado:max(8px,calc((100vw - var(--vh,1vh)*62)/2));padding:0 calc(var(--lado) + var(--sar)) calc(8px + var(--sab)) calc(var(--lado) + var(--sal))!important;overflow:hidden;touch-action:none;-webkit-touch-callout:none;gap:12px 14px;height:calc(var(--vh,1vh)*100);bottom:auto;
+.screen.maqui{--lado:0px;padding:0!important;overflow:hidden;touch-action:none;-webkit-touch-callout:none;height:calc(var(--vh,1vh)*100);bottom:auto;
   background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 40%,rgba(23,16,11,.16)),#b3122a}
-.maqui.on{display:grid;grid-template:"p p" minmax(0,1fr) "i d" auto/1fr 1fr}
-.mq-cristal{grid-area:p;position:relative;box-sizing:border-box;border:4px solid #17100b;border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:#0098fd;box-shadow:0 0 0 3px #f3c53d,0 4px 0 3px #17100b}
+.mq-cristal{position:absolute;top:0;bottom:0;left:var(--lado);right:var(--lado);overflow:hidden;background:#0098fd}
+.maqui .mz-bot.i{left:calc(var(--lado) + 18px + var(--sal))} .maqui .mz-bot.d{right:calc(var(--lado) + 18px + var(--sar))}
+@media (orientation:landscape){ .screen.maqui{--lado:max(0px,calc((100vw - var(--vh,1vh)*62)/2))} .mq-cristal{box-shadow:0 0 0 4px #17100b,0 0 0 7px #f3c53d} }
 #av-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mq-marca{position:absolute;left:8px;right:8px;top:calc(8px + var(--sat));display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none;color:#17100b;line-height:1}
 .mq-marca>*{background:#fdeccb;border:3px solid #17100b;border-radius:12px;box-shadow:0 3px 0 #17100b;white-space:nowrap} .mq-marca b{padding:5px 12px 7px;font-family:"Arial Black",Impact,sans-serif;font-size:25px;color:#b3122a}
-.mq-bot{width:min(31vw,150px);height:54px;padding:0;margin:0 10px 4px;border:4px solid #17100b;border-radius:30px;background:#f3c53d;box-shadow:0 4px 0 #17100b;display:grid;place-items:center;touch-action:none}
-.mq-bot.i{grid-area:i;justify-self:start} .mq-bot.d{grid-area:d;justify-self:end}
-.mq-bot::before{content:'';border:solid transparent;border-width:13px 0 13px 21px;border-left-color:#17100b} .mq-bot.i::before{transform:scaleX(-1)}
-.mq-bot:active,.mq-bot.dale{transform:translateY(3px);box-shadow:0 1px 0 #17100b;background:#ffe07a}
 /* Solo se juega de pie: tumbado, aviso y la partida se para */
 .mq-gira{display:none;position:absolute;inset:0;z-index:5;place-content:center;justify-items:center;gap:16px;background:#b3122a;color:#fff6e0;font-size:24px;animation:mq-sale .2s .5s both} .mq-gira i{width:44px;height:78px;border:5px solid #fff6e0;border-radius:11px;animation:mq-gira 1.8s infinite}
 @keyframes mq-gira{0%,20%{transform:rotate(-90deg)}60%,100%{transform:none}} @keyframes mq-sale{from{opacity:0}}
 @media (orientation:landscape) and (max-height:500px){.mq-gira{display:grid}}
 .av-cartel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);box-sizing:border-box;padding:14px 16px 16px;text-align:center;background:#fdeccb;border:4px solid #17100b;border-radius:18px;box-shadow:0 6px 0 #17100b}
 .av-cartel>b{display:block;font-family:"Arial Black",Impact,sans-serif;font-size:27px;line-height:1.05;color:#b3122a} .av-cartel p{margin:7px 0 12px;font-size:15.5px;font-weight:700;line-height:1.25} .av-cartel div{display:flex;justify-content:center;gap:10px} .av-cartel button{width:auto;margin:0;padding:9px 18px;font-size:17px}
-@media (min-width:700px) and (min-height:700px){ .mq-marca b{font-size:36px} .mq-bot{height:66px} .av-cartel{width:min(80%,480px)} .av-cartel>b{font-size:38px} .av-cartel p{font-size:21px} .av-cartel button{font-size:22px} .jg-op .mj{width:110px;height:90px} }
+@media (min-width:700px) and (min-height:700px){ .mq-marca b{font-size:36px} .av-cartel{width:min(80%,480px)} .av-cartel>b{font-size:38px} .av-cartel p{font-size:21px} .av-cartel button{font-size:22px} .jg-op .mj{width:110px;height:90px} }
 @media (orientation:landscape) and (max-height:350px){ .home-menu,.hm-items{gap:4px} .hm-item{padding:2px 3px 2px 12px;font-size:12px} .hm-item .ico{width:32px;height:32px} .hm-toggle{width:46px;height:46px} }
 
 /* ===== v1.33 · tiro de reja ===== */

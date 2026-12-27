@@ -34,7 +34,7 @@ const AguaVa = (function () {
   const mezcla = (a, b, u) => a + (b - a) * u, az = (a, b) => a + Math.random() * (b - a);
 
   const tumbao = window.matchMedia('(orientation:landscape) and (max-height:500px)');   // se juega de pie
-  let vivo = false, antes = 0, W = 1, H = 1, e = 1, x0 = 0, y0 = 0, fondo = AL, alto = 230;
+  let vivo = false, antes = 0, W = 1, H = 1, e = 1, x0 = 0, y0 = 0, fondo = AL, alto = 230, pies = 250;
   let fase = 'espera', puntos = 0, tirados = 0, mejor = 0, objs = [], motas = [], letras = [], temblor = 0, tf = 0;
   let yo, malo, nivel = 1, N = NIVELES[0], fallos = 0;
 
@@ -107,7 +107,7 @@ const AguaVa = (function () {
     }
     if (malo.t >= malo.dura && tirados < tope()) { const era = malo.amaga; prepara(); if (era) malo.dura = Math.max(0.5, malo.dura * 0.75); }
   }
-  const suelo = () => fondo - 46;
+  const suelo = () => fondo - pies;                                     // se corre justo por encima de los botones
   const altura = o => mezcla(ALERO + 10, suelo(), Math.pow(o.t / o.dura, 1.55));      // pies del objeto
   const escala = o => mezcla(0.62, 1, Math.min(1, o.t / o.dura));
   function paso(d) {
@@ -207,6 +207,7 @@ const AguaVa = (function () {
     const a = Math.round(w * d), b = Math.round(h * d); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; }
     W = a; H = b; /* si sobra alto, primero se recortan los lados (los sitios caben en 822) y luego se añade cielo */
     e = Math.max(W / AN, Math.min(H / AL, W / 822)); const v = H / e; x0 = (AN - W / e) / 2; y0 = Math.min(150, AL - v); fondo = y0 + v; alto = Math.max(200, Math.min(275, v * 0.225));
+    pies = (h - $1('#av-izq').offsetTop + 14) * d / e;
   }
   function tic(t) { if (!vivo) return; let d = Math.min(0.1, (t - antes) / 1000 || 0); antes = t; if (tumbao.matches) d = 0; mide(); for (; d > 0; d -= 1 / 60) paso(Math.min(d, 1 / 60)); pinta(); requestAnimationFrame(tic); }
   function abre() {
